@@ -11,6 +11,16 @@ Windows, from an elevated PowerShell session:
 .\setup.ps1
 ```
 
+For unattended Windows setup, pass all machine-local paths explicitly:
+
+```powershell
+.\setup.ps1 `
+  -ProjectMemoryParent C:\path\to\vault `
+  -ProjectMemoryRoot C:\path\to\vault\repos `
+  -AsepriteMcpRoot D:\path\to\aseprite-mcp `
+  -AsepriteExecutable E:\path\to\Aseprite.exe
+```
+
 Linux:
 
 ```bash

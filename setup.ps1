@@ -1,7 +1,12 @@
 #Requires -RunAsAdministrator
 
 [CmdletBinding()]
-param()
+param(
+    [string]$ProjectMemoryParent,
+    [string]$ProjectMemoryRoot,
+    [string]$AsepriteMcpRoot,
+    [string]$AsepriteExecutable
+)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
@@ -88,6 +93,20 @@ function Get-NormalizedPath([string]$Path, [bool]$Directory)
     return $item.FullName.TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)
 }
 
+function Resolve-ConfiguredPath(
+    [string]$Configured,
+    [string]$Label,
+    [string]$Default,
+    [bool]$Directory
+)
+{
+    if (-not [string]::IsNullOrWhiteSpace($Configured))
+    {
+        return Get-NormalizedPath $Configured $Directory
+    }
+    return Read-ExistingPath $Label $Default $Directory
+}
+
 function Assert-NoFileSystemLinks([string]$Path)
 {
     $fullPath = [IO.Path]::GetFullPath($Path)
@@ -114,7 +133,15 @@ function Initialize-MemoryPaths
     $rootFile = Join-Path $ConfigTarget "project-memory-root"
     $defaultParent = Join-Path $HOME "OneDrive\Obsidian\notes"
     $defaultRoot = Join-Path $defaultParent "repos"
-    if ((Test-Path -LiteralPath $parentFile) -and (Test-Path -LiteralPath $rootFile))
+    $hasConfiguredPaths = -not [string]::IsNullOrWhiteSpace($ProjectMemoryParent) -or
+        -not [string]::IsNullOrWhiteSpace($ProjectMemoryRoot)
+    if ($hasConfiguredPaths -and
+        ([string]::IsNullOrWhiteSpace($ProjectMemoryParent) -or [string]::IsNullOrWhiteSpace($ProjectMemoryRoot)))
+    {
+        throw "ProjectMemoryParent and ProjectMemoryRoot must be provided together."
+    }
+    if (-not $hasConfiguredPaths -and
+        (Test-Path -LiteralPath $parentFile) -and (Test-Path -LiteralPath $rootFile))
     {
         $defaultParent = Get-Content -LiteralPath $parentFile -Raw
         $defaultRoot = Get-Content -LiteralPath $rootFile -Raw
@@ -137,8 +164,8 @@ function Initialize-MemoryPaths
         }
     }
 
-    $parent = Read-ExistingPath "Project-memory parent directory" $defaultParent $true
-    $memoryRoot = Read-ExistingPath "Project-memory root directory" $defaultRoot $true
+    $parent = Resolve-ConfiguredPath $ProjectMemoryParent "Project-memory parent directory" $defaultParent $true
+    $memoryRoot = Resolve-ConfiguredPath $ProjectMemoryRoot "Project-memory root directory" $defaultRoot $true
     Assert-NoFileSystemLinks $parent
     Assert-NoFileSystemLinks $memoryRoot
     $prefix = $parent + [IO.Path]::DirectorySeparatorChar
@@ -157,7 +184,15 @@ function Initialize-WindowsIntegrationPaths
     $executableFile = Join-Path $ConfigTarget "aseprite-executable"
     $defaultMcpRoot = "D:\Programming\Projects\aseprite-mcp"
     $defaultExecutable = "E:\Games\Steam\steamapps\common\Aseprite\Aseprite.exe"
-    if ((Test-Path -LiteralPath $mcpRootFile) -and (Test-Path -LiteralPath $executableFile))
+    $hasConfiguredPaths = -not [string]::IsNullOrWhiteSpace($AsepriteMcpRoot) -or
+        -not [string]::IsNullOrWhiteSpace($AsepriteExecutable)
+    if ($hasConfiguredPaths -and
+        ([string]::IsNullOrWhiteSpace($AsepriteMcpRoot) -or [string]::IsNullOrWhiteSpace($AsepriteExecutable)))
+    {
+        throw "AsepriteMcpRoot and AsepriteExecutable must be provided together."
+    }
+    if (-not $hasConfiguredPaths -and
+        (Test-Path -LiteralPath $mcpRootFile) -and (Test-Path -LiteralPath $executableFile))
     {
         $defaultMcpRoot = Get-Content -LiteralPath $mcpRootFile -Raw
         $defaultExecutable = Get-Content -LiteralPath $executableFile -Raw
@@ -173,8 +208,8 @@ function Initialize-WindowsIntegrationPaths
         }
     }
 
-    $mcpRoot = Read-ExistingPath "Aseprite MCP directory" $defaultMcpRoot $true
-    $executable = Read-ExistingPath "Aseprite executable" $defaultExecutable $false
+    $mcpRoot = Resolve-ConfiguredPath $AsepriteMcpRoot "Aseprite MCP directory" $defaultMcpRoot $true
+    $executable = Resolve-ConfiguredPath $AsepriteExecutable "Aseprite executable" $defaultExecutable $false
     Set-Content -LiteralPath $mcpRootFile -Value $mcpRoot -NoNewline
     Set-Content -LiteralPath $executableFile -Value $executable -NoNewline
 }
