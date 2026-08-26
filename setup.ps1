@@ -1,0 +1,195 @@
+#Requires -RunAsAdministrator
+
+[CmdletBinding()]
+param()
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+$Root = $PSScriptRoot
+$ConfigTarget = Join-Path $HOME ".config\opencode"
+$AgentsTarget = Join-Path $HOME ".agents"
+$Timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
+
+function Get-ExistingItem([string]$Path)
+{
+    return Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+}
+
+function Move-ToBackup([string]$Path)
+{
+    $backup = "$Path.pre-opencode-config-$Timestamp"
+    Move-Item -LiteralPath $Path -Destination $backup
+    Write-Host "Backed up $Path to $backup"
+}
+
+function Initialize-ConfigDirectory
+{
+    $item = Get-ExistingItem $ConfigTarget
+    $marker = Join-Path $ConfigTarget ".opencode-config-managed"
+
+    if ($null -ne $item -and -not (Test-Path -LiteralPath $marker))
+    {
+        if (-not [string]::IsNullOrEmpty([string]$item.LinkType))
+        {
+            Remove-Item -LiteralPath $ConfigTarget -Force
+        }
+        else
+        {
+            Move-ToBackup $ConfigTarget
+        }
+    }
+
+    New-Item -ItemType Directory -Path $ConfigTarget -Force | Out-Null
+}
+
+function New-ManagedLink([string]$Path, [string]$Target)
+{
+    $item = Get-ExistingItem $Path
+    if ($null -ne $item)
+    {
+        if ([string]::IsNullOrEmpty([string]$item.LinkType))
+        {
+            Move-ToBackup $Path
+        }
+        else
+        {
+            Remove-Item -LiteralPath $Path -Force
+        }
+    }
+
+    $parent = Split-Path -Parent $Path
+    New-Item -ItemType Directory -Path $parent -Force | Out-Null
+    New-Item -ItemType SymbolicLink -Path $Path -Target (Resolve-Path -LiteralPath $Target) | Out-Null
+}
+
+function Read-ExistingPath([string]$Label, [string]$Default, [bool]$Directory)
+{
+    while ($true)
+    {
+        $answer = Read-Host "$Label [$Default]"
+        $value = if ([string]::IsNullOrWhiteSpace($answer)) { $Default } else { $answer }
+        $item = Get-Item -LiteralPath $value -ErrorAction SilentlyContinue
+        if ($null -ne $item -and $item.PSIsContainer -eq $Directory)
+        {
+            return $item.FullName.TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)
+        }
+        Write-Warning "Path does not exist or has the wrong type: $value"
+    }
+}
+
+function Get-NormalizedPath([string]$Path, [bool]$Directory)
+{
+    $item = Get-Item -LiteralPath $Path -ErrorAction Stop
+    if ($item.PSIsContainer -ne $Directory)
+    {
+        throw "Path has the wrong type: $Path"
+    }
+    return $item.FullName.TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)
+}
+
+function Assert-NoFileSystemLinks([string]$Path)
+{
+    $fullPath = [IO.Path]::GetFullPath($Path)
+    $pathRoot = [IO.Path]::GetPathRoot($fullPath)
+    $current = $pathRoot
+    $segments = $fullPath.Substring($pathRoot.Length).Split(
+        [char[]]@([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar),
+        [StringSplitOptions]::RemoveEmptyEntries
+    )
+    foreach ($segment in $segments)
+    {
+        $current = Join-Path $current $segment
+        $item = Get-Item -LiteralPath $current -Force
+        if (-not [string]::IsNullOrEmpty([string]$item.LinkType))
+        {
+            throw "Project-memory paths cannot traverse a symbolic link or junction: $current"
+        }
+    }
+}
+
+function Initialize-MemoryPaths
+{
+    $parentFile = Join-Path $ConfigTarget "project-memory-parent"
+    $rootFile = Join-Path $ConfigTarget "project-memory-root"
+    $defaultParent = Join-Path $HOME "OneDrive\Obsidian\notes"
+    $defaultRoot = Join-Path $defaultParent "repos"
+    if ((Test-Path -LiteralPath $parentFile) -and (Test-Path -LiteralPath $rootFile))
+    {
+        $defaultParent = Get-Content -LiteralPath $parentFile -Raw
+        $defaultRoot = Get-Content -LiteralPath $rootFile -Raw
+        try
+        {
+            $parent = Get-NormalizedPath $defaultParent $true
+            $memoryRoot = Get-NormalizedPath $defaultRoot $true
+            Assert-NoFileSystemLinks $parent
+            Assert-NoFileSystemLinks $memoryRoot
+            $prefix = $parent + [IO.Path]::DirectorySeparatorChar
+            if (-not $memoryRoot.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase))
+            {
+                throw "Project-memory root must be inside its protected parent directory."
+            }
+            return
+        }
+        catch
+        {
+            Write-Warning "Stored project-memory paths are invalid and must be configured again: $_"
+        }
+    }
+
+    $parent = Read-ExistingPath "Project-memory parent directory" $defaultParent $true
+    $memoryRoot = Read-ExistingPath "Project-memory root directory" $defaultRoot $true
+    Assert-NoFileSystemLinks $parent
+    Assert-NoFileSystemLinks $memoryRoot
+    $prefix = $parent + [IO.Path]::DirectorySeparatorChar
+    if (-not $memoryRoot.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase))
+    {
+        throw "Project-memory root must be inside its protected parent directory."
+    }
+
+    Set-Content -LiteralPath $parentFile -Value $parent -NoNewline
+    Set-Content -LiteralPath $rootFile -Value $memoryRoot -NoNewline
+}
+
+function Initialize-WindowsIntegrationPaths
+{
+    $mcpRootFile = Join-Path $ConfigTarget "aseprite-mcp-root"
+    $executableFile = Join-Path $ConfigTarget "aseprite-executable"
+    $defaultMcpRoot = "D:\Programming\Projects\aseprite-mcp"
+    $defaultExecutable = "E:\Games\Steam\steamapps\common\Aseprite\Aseprite.exe"
+    if ((Test-Path -LiteralPath $mcpRootFile) -and (Test-Path -LiteralPath $executableFile))
+    {
+        $defaultMcpRoot = Get-Content -LiteralPath $mcpRootFile -Raw
+        $defaultExecutable = Get-Content -LiteralPath $executableFile -Raw
+        try
+        {
+            $null = Get-NormalizedPath $defaultMcpRoot $true
+            $null = Get-NormalizedPath $defaultExecutable $false
+            return
+        }
+        catch
+        {
+            Write-Warning "Stored Aseprite paths are invalid and must be configured again: $_"
+        }
+    }
+
+    $mcpRoot = Read-ExistingPath "Aseprite MCP directory" $defaultMcpRoot $true
+    $executable = Read-ExistingPath "Aseprite executable" $defaultExecutable $false
+    Set-Content -LiteralPath $mcpRootFile -Value $mcpRoot -NoNewline
+    Set-Content -LiteralPath $executableFile -Value $executable -NoNewline
+}
+
+Initialize-ConfigDirectory
+Initialize-MemoryPaths
+Initialize-WindowsIntegrationPaths
+
+New-ManagedLink (Join-Path $ConfigTarget "opencode.json") (Join-Path $Root "opencode\opencode.json")
+New-ManagedLink (Join-Path $ConfigTarget "opencode.jsonc") (Join-Path $Root "opencode\windows.jsonc")
+New-ManagedLink (Join-Path $ConfigTarget "AGENTS.md") (Join-Path $Root "opencode\AGENTS.md")
+New-ManagedLink (Join-Path $ConfigTarget "agents") (Join-Path $Root "opencode\agents")
+
+New-ManagedLink $AgentsTarget (Join-Path $Root "agents")
+
+Set-Content -LiteralPath (Join-Path $ConfigTarget ".opencode-config-managed") -Value $Root -NoNewline
+Write-Host "OpenCode config and skills are linked from $Root"
+Write-Host "Restart OpenCode to load the deployed files."
