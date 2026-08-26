@@ -7,7 +7,7 @@ description: Publish or synchronize configured project-memory issues with GitHub
 
 Run only as the primary agent after a direct request or explicit invocation. That request establishes the requested scope; the shared issue workflow governs publication previews, approvals, and GitHub mutation authority.
 
-Stop without side effects when matching active project memory is absent. Use the host-provided memory root directly without inspecting host configuration. Confine local access to the matched project under that root, and do not follow filesystem links outside it.
+Stop without side effects when matching active project memory is absent. Use the host-provided memory root directly without inspecting host configuration. Use the matched project under that root for local issue data, and do not follow filesystem links outside it.
 
 Read `Project.md`, `State.md`, relevant issues and decisions through [the concurrency contract](../project-memory/CONCURRENCY.md), then follow [ISSUE-WORKFLOW.md](../project-memory/ISSUE-WORKFLOW.md) as the sole authority for publication, safety checks, baselines, concurrency, conflicts, and local reconciliation.
 

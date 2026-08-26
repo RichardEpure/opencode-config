@@ -68,26 +68,18 @@
   },
   "permission": {
     "external_directory": {
-      "{file:project-memory-parent}": "deny",
-      "{file:project-memory-parent}/**": "deny",
       "{file:project-memory-root}": "allow",
       "{file:project-memory-root}/**": "allow"
     },
     "read": {
-      "{file:project-memory-parent}": "deny",
-      "{file:project-memory-parent}/**": "deny",
       "{file:project-memory-root}": "allow",
       "{file:project-memory-root}/**": "allow"
     },
     "edit": {
-      "{file:project-memory-parent}": "deny",
-      "{file:project-memory-parent}/**": "deny",
       "{file:project-memory-root}": "allow",
       "{file:project-memory-root}/**": "allow"
     },
     "list": {
-      "{file:project-memory-parent}": "deny",
-      "{file:project-memory-parent}/**": "deny",
       "{file:project-memory-root}": "allow",
       "{file:project-memory-root}/**": "allow"
     },

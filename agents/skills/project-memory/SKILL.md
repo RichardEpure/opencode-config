@@ -7,7 +7,7 @@ description: Maintain opt-in external project memory for a configured project. U
 
 Use the memory root supplied by the host adapter directly. Do not inspect host configuration to rediscover or validate that root or its permissions. This skill never initializes a project. `setup-memory` owns initialization.
 
-The memory root is a strict privacy boundary. Read, search, watch, and modify only the root and its descendants. Never inspect its parent, siblings, or another part of an Obsidian vault, even for discovery. Do not follow a symlink, junction, mount, or reparse point whose resolved target leaves the root. The sole data-file exception is the marked, owner-only OS-temporary workspace managed by the shared remote issue publication preview: only its marker, directories, and already-sanitized outbound manifests and HTML may be accessed there, including constrained stale cleanup. Delete content files through that workflow and never include private memory context.
+Read and maintain project memory under the supplied root. Do not follow a symlink, junction, mount, or reparse point whose resolved target leaves it. The shared remote issue publication preview may use its marked, owner-only OS-temporary workspace for already-sanitized outbound manifests and HTML, including constrained stale cleanup; delete content files through that workflow and never include private memory context.
 
 ## Activation gate
 

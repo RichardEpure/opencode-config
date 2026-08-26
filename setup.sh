@@ -58,47 +58,28 @@ read_directory() {
     done
 }
 
-initialize_memory_paths() {
-    local parent_file="$config_target/project-memory-parent"
+initialize_memory_path() {
     local root_file="$config_target/project-memory-root"
-    if [ -f "$parent_file" ] && [ -f "$root_file" ]; then
-        local stored_parent
+    local legacy_parent_file="$config_target/project-memory-parent"
+    rm -f -- "$legacy_parent_file"
+    if [ -f "$root_file" ]; then
         local stored_root
-        stored_parent="$(cat -- "$parent_file")"
         stored_root="$(cat -- "$root_file")"
-        if [ -d "$stored_parent" ] && [ -d "$stored_root" ] \
-            && [ "$stored_parent" = "$(realpath -- "$stored_parent")" ] \
-            && [ "$stored_root" = "$(realpath -- "$stored_root")" ] \
-            && [ "$stored_root" != "$stored_parent" ]; then
-            case "$stored_root/" in
-                "$stored_parent"/*) return ;;
-            esac
+        if [ -d "$stored_root" ] \
+            && [ "$stored_root" = "$(realpath -- "$stored_root")" ]; then
+            return
         fi
-        printf 'Stored project-memory paths are invalid and must be configured again.\n' >&2
+        printf 'Stored project-memory root is invalid and must be configured again.\n' >&2
     fi
 
-    local memory_parent
     local memory_root
-    memory_parent="$(read_directory 'Project-memory parent directory')"
     memory_root="$(read_directory 'Project-memory root directory')"
-    if [ "$memory_root" = "$memory_parent" ]; then
-        printf 'Project-memory root must be narrower than its protected parent directory.\n' >&2
-        exit 1
-    fi
-    case "$memory_root/" in
-        "$memory_parent"/*) ;;
-        *)
-            printf 'Project-memory root must be inside its protected parent directory.\n' >&2
-            exit 1
-            ;;
-    esac
 
-    printf '%s' "$memory_parent" > "$parent_file"
     printf '%s' "$memory_root" > "$root_file"
 }
 
 initialize_config_directory
-initialize_memory_paths
+initialize_memory_path
 
 managed_link "$config_target/opencode.json" "$root/opencode/opencode.json"
 managed_link "$config_target/AGENTS.md" "$root/opencode/AGENTS.md"

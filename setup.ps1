@@ -2,7 +2,6 @@
 
 [CmdletBinding()]
 param(
-    [string]$ProjectMemoryParent,
     [string]$ProjectMemoryRoot,
     [string]$AsepriteMcpRoot,
     [string]$AsepriteExecutable
@@ -163,55 +162,36 @@ function Assert-NoFileSystemLinks([string]$Path)
     }
 }
 
-function Initialize-MemoryPaths
+function Initialize-MemoryPath
 {
-    $parentFile = Join-Path $ConfigTarget "project-memory-parent"
     $rootFile = Join-Path $ConfigTarget "project-memory-root"
-    $defaultParent = Join-Path $HOME "OneDrive\Obsidian\notes"
-    $defaultRoot = Join-Path $defaultParent "repos"
-    $hasConfiguredPaths = -not [string]::IsNullOrWhiteSpace($ProjectMemoryParent) -or
-        -not [string]::IsNullOrWhiteSpace($ProjectMemoryRoot)
-    if ($hasConfiguredPaths -and
-        ([string]::IsNullOrWhiteSpace($ProjectMemoryParent) -or [string]::IsNullOrWhiteSpace($ProjectMemoryRoot)))
+    $legacyParentFile = Join-Path $ConfigTarget "project-memory-parent"
+    $defaultRoot = Join-Path $HOME "OneDrive\Obsidian\notes\repos"
+    if (-not [string]::IsNullOrWhiteSpace($ProjectMemoryRoot))
     {
-        throw "ProjectMemoryParent and ProjectMemoryRoot must be provided together."
+        $defaultRoot = $ProjectMemoryRoot
     }
-    if (-not $hasConfiguredPaths -and
-        (Test-Path -LiteralPath $parentFile) -and (Test-Path -LiteralPath $rootFile))
+    elseif (Test-Path -LiteralPath $rootFile)
     {
-        $defaultParent = Get-Content -LiteralPath $parentFile -Raw
         $defaultRoot = Get-Content -LiteralPath $rootFile -Raw
         try
         {
-            $parent = Get-NormalizedPath $defaultParent $true
             $memoryRoot = Get-NormalizedPath $defaultRoot $true
-            Assert-NoFileSystemLinks $parent
             Assert-NoFileSystemLinks $memoryRoot
-            $prefix = $parent + [IO.Path]::DirectorySeparatorChar
-            if (-not $memoryRoot.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase))
-            {
-                throw "Project-memory root must be inside its protected parent directory."
-            }
+            Remove-Item -LiteralPath $legacyParentFile -Force -ErrorAction SilentlyContinue
             return
         }
         catch
         {
-            Write-Warning "Stored project-memory paths are invalid and must be configured again: $_"
+            Write-Warning "Stored project-memory root is invalid and must be configured again: $_"
         }
     }
 
-    $parent = Resolve-ConfiguredPath $ProjectMemoryParent "Project-memory parent directory" $defaultParent $true
     $memoryRoot = Resolve-ConfiguredPath $ProjectMemoryRoot "Project-memory root directory" $defaultRoot $true
-    Assert-NoFileSystemLinks $parent
     Assert-NoFileSystemLinks $memoryRoot
-    $prefix = $parent + [IO.Path]::DirectorySeparatorChar
-    if (-not $memoryRoot.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase))
-    {
-        throw "Project-memory root must be inside its protected parent directory."
-    }
 
-    Set-Content -LiteralPath $parentFile -Value $parent -NoNewline
     Set-Content -LiteralPath $rootFile -Value $memoryRoot -NoNewline
+    Remove-Item -LiteralPath $legacyParentFile -Force -ErrorAction SilentlyContinue
 }
 
 function Initialize-WindowsIntegrationPaths
@@ -251,7 +231,7 @@ function Initialize-WindowsIntegrationPaths
 }
 
 Initialize-ConfigDirectory
-Initialize-MemoryPaths
+Initialize-MemoryPath
 Initialize-WindowsIntegrationPaths
 
 New-ManagedLink (Join-Path $ConfigTarget "opencode.jsonc") (Join-Path $Root "opencode\windows.jsonc")

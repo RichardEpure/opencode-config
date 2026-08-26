@@ -15,7 +15,7 @@ Read [the shared memory format](../project-memory/MEMORY-FORMAT.md), [concurrenc
 
 Use the root advertised by the host adapter directly, without reading host configuration to rediscover or validate it. If the user supplies a custom absolute root, follow [HOST-ROOT.md](HOST-ROOT.md) and complete the host reconfiguration before continuing; this explicit replacement workflow is the only branch that may inspect or update host configuration.
 
-Confine setup to the selected root and descendants. Inspect only immediate entry names, `Index.md`, and immediate `Project.md` metadata needed to establish that it is a dedicated memory root.
+Use the selected root for setup. Inspect only immediate entry names, `Index.md`, and immediate `Project.md` metadata needed to establish that it is a dedicated memory root.
 
 ## 2. Establish project identity
 

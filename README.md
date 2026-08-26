@@ -15,8 +15,7 @@ For unattended Windows setup, pass all machine-local paths explicitly:
 
 ```powershell
 .\setup.ps1 `
-  -ProjectMemoryParent C:\path\to\vault `
-  -ProjectMemoryRoot C:\path\to\vault\repos `
+  -ProjectMemoryRoot C:\path\to\project-memory `
   -AsepriteMcpRoot D:\path\to\aseprite-mcp `
   -AsepriteExecutable E:\path\to\Aseprite.exe
 ```
@@ -32,11 +31,10 @@ The first installation backs up the contents of existing real
 managed links. Windows links the contents of `~/.agents` individually because
 OpenCode can hold that directory open while loading skills.
 
-The Linux setup prompts for the protected project-memory parent directory and
-the narrower project-memory root. Windows defaults to the current OneDrive
-locations and also prompts for the local Aseprite executable and MCP checkout.
-The selected paths are stored as untracked machine-local files in
-`~/.config/opencode`.
+The Linux setup prompts for the project-memory root. Windows defaults to the
+current OneDrive project-memory location and also prompts for the local
+Aseprite executable and MCP checkout. The selected paths are stored as
+untracked machine-local files in `~/.config/opencode`.
 
 Linux deploys the portable `opencode.json`. Windows deploys the complete
 Windows-specific `windows.jsonc`; OpenCode selects one config file rather than

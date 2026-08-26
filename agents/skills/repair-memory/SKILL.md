@@ -7,7 +7,7 @@ description: Explicitly diagnose and repair external project-memory identity, pa
 
 Repair external memory under the host-provided memory root. Use that root directly; do not inspect host configuration to rediscover or validate it or its permissions. This skill is explicit and non-destructive. It may inspect immediate project metadata to find a registration that ordinary activation cannot resolve.
 
-Confine all discovery and repair to the configured root and descendants. Never inspect its parent, siblings, or another part of an Obsidian vault. Do not follow a symlink, junction, mount, or reparse point outside the root.
+Perform discovery and repair under the configured root. Do not follow a symlink, junction, mount, or reparse point outside it.
 
 Run repair only as the primary agent. A subagent should return diagnostic findings and a proposed repair without writing memory.
 
