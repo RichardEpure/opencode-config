@@ -28,6 +28,16 @@ function Move-ToBackup([string]$Path)
     Write-Host "Backed up $Path to $backup"
 }
 
+function Move-ContentsToBackup([string]$Path)
+{
+    $backup = "$Path.pre-opencode-config-$Timestamp"
+    New-Item -ItemType Directory -Path $backup | Out-Null
+    Get-ChildItem -LiteralPath $Path -Force | ForEach-Object {
+        Move-Item -LiteralPath $_.FullName -Destination $backup
+    }
+    Write-Host "Backed up the contents of $Path to $backup"
+}
+
 function Initialize-ConfigDirectory
 {
     $item = Get-ExistingItem $ConfigTarget
@@ -41,7 +51,8 @@ function Initialize-ConfigDirectory
         }
         else
         {
-            Move-ToBackup $ConfigTarget
+            # OpenCode commonly holds this directory open as its working directory.
+            Move-ContentsToBackup $ConfigTarget
         }
     }
 
