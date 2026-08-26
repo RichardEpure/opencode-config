@@ -254,10 +254,22 @@ Initialize-ConfigDirectory
 Initialize-MemoryPaths
 Initialize-WindowsIntegrationPaths
 
-New-ManagedLink (Join-Path $ConfigTarget "opencode.json") (Join-Path $Root "opencode\opencode.json")
 New-ManagedLink (Join-Path $ConfigTarget "opencode.jsonc") (Join-Path $Root "opencode\windows.jsonc")
 New-ManagedLink (Join-Path $ConfigTarget "AGENTS.md") (Join-Path $Root "opencode\AGENTS.md")
 New-ManagedLink (Join-Path $ConfigTarget "agents") (Join-Path $Root "opencode\agents")
+$portableConfig = Join-Path $ConfigTarget "opencode.json"
+$portableConfigItem = Get-ExistingItem $portableConfig
+if ($null -ne $portableConfigItem)
+{
+    if ([string]::IsNullOrEmpty([string]$portableConfigItem.LinkType))
+    {
+        Move-ToBackup $portableConfig
+    }
+    else
+    {
+        Remove-Item -LiteralPath $portableConfig -Force
+    }
+}
 Set-Content -LiteralPath (Join-Path $ConfigTarget ".opencode-config-managed") -Value $Root -NoNewline
 
 Initialize-AgentsDirectory

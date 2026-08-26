@@ -38,6 +38,10 @@ locations and also prompts for the local Aseprite executable and MCP checkout.
 The selected paths are stored as untracked machine-local files in
 `~/.config/opencode`.
 
+Linux deploys the portable `opencode.json`. Windows deploys the complete
+Windows-specific `windows.jsonc`; OpenCode selects one config file rather than
+merging both names.
+
 ## Update
 
 Pulling this checkout updates linked configuration and skills immediately:
