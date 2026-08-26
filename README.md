@@ -26,6 +26,11 @@ Linux:
 ./setup.sh
 ```
 
+If the `opencode` command is missing, Linux uses the official OpenCode install
+script and Windows installs the Chocolatey `opencode` package. The Windows
+setup requires Chocolatey to already be available and does not install it.
+Existing OpenCode installations are left unchanged.
+
 The first installation backs up the contents of existing real
 `~/.config/opencode` and `~/.agents` directories. Subsequent runs update the
 managed links. Windows links the contents of `~/.agents` individually because

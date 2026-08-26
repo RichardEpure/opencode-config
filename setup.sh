@@ -7,6 +7,24 @@ config_target="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
 agents_target="$HOME/.agents"
 timestamp="$(date +%Y%m%d-%H%M%S)"
 
+install_opencode_if_missing() {
+    if command -v opencode >/dev/null 2>&1; then
+        printf 'OpenCode is already installed.\n'
+        return
+    fi
+    if ! command -v curl >/dev/null 2>&1; then
+        printf 'OpenCode is not installed and curl is unavailable.\n' >&2
+        return 1
+    fi
+
+    printf 'OpenCode is not installed. Running the official installer...\n'
+    curl -fsSL https://opencode.ai/install | bash
+    if [ ! -x "$HOME/.opencode/bin/opencode" ]; then
+        printf 'The OpenCode installer completed, but the expected binary was not created.\n' >&2
+        return 1
+    fi
+}
+
 move_to_backup() {
     local path="$1"
     local backup="${path}.pre-opencode-config-${timestamp}"
@@ -78,6 +96,7 @@ initialize_memory_path() {
     printf '%s' "$memory_root" > "$root_file"
 }
 
+install_opencode_if_missing
 initialize_config_directory
 initialize_memory_path
 

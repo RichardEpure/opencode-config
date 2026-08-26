@@ -15,6 +15,32 @@ $ConfigTarget = Join-Path $HOME ".config\opencode"
 $AgentsTarget = Join-Path $HOME ".agents"
 $Timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 
+function Install-OpenCodeIfMissing
+{
+    if ($null -ne (Get-Command "opencode" -ErrorAction SilentlyContinue))
+    {
+        Write-Host "OpenCode is already installed."
+        return
+    }
+
+    $chocolatey = Get-Command "choco" -ErrorAction SilentlyContinue
+    if ($null -eq $chocolatey)
+    {
+        throw "OpenCode is not installed and Chocolatey is unavailable. Install Chocolatey or OpenCode, then run setup again."
+    }
+
+    Write-Host "OpenCode is not installed. Installing it with Chocolatey..."
+    & $chocolatey.Source install opencode --yes --no-progress
+    if ($LASTEXITCODE -ne 0)
+    {
+        throw "Chocolatey failed to install OpenCode (exit code $LASTEXITCODE)."
+    }
+    if ($null -eq (Get-Command "opencode" -ErrorAction SilentlyContinue))
+    {
+        throw "Chocolatey completed, but the opencode command is not available."
+    }
+}
+
 function Get-ExistingItem([string]$Path)
 {
     return Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
@@ -230,6 +256,7 @@ function Initialize-WindowsIntegrationPaths
     Set-Content -LiteralPath $executableFile -Value $executable -NoNewline
 }
 
+Install-OpenCodeIfMissing
 Initialize-ConfigDirectory
 Initialize-MemoryPath
 Initialize-WindowsIntegrationPaths
