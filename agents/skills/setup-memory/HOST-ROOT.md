@@ -13,11 +13,8 @@ A supplied absolute root replaces the one memory root for this machine. It is no
 
 Preview the old and new path strings and warn that projects under the old root will no longer be discovered. Do not access the old root.
 
-For OpenCode, atomically update these global settings:
+For OpenCode, atomically replace the machine-local `project-memory-root` sidecar in its global configuration directory. Write only the canonical absolute root path with no trailing newline. The project-memory adapter derives the reference and its exact permission allows from that sidecar; do not edit repository configuration or generated permission rules.
 
-- `references.project-memory.path`
-- every permission allow derived from the former root
-
-Remove former-root allows. Preserve unrelated configuration and validate it against the published schema. Other hosts should update their equivalent reference and permission adapter atomically.
+Other hosts should update their equivalent reference and permission adapter atomically. Preserve unrelated host configuration.
 
 If the host cannot grant access to exactly the replacement in the current session, persist the adapter change and stop before initialization. OpenCode configuration changes always require a restart, even when setup can safely continue in the current session.

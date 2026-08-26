@@ -1,11 +1,5 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "references": {
-    "project-memory": {
-      "path": "{file:project-memory-root}",
-      "description": "Opt-in external project memory. Use only when the current project has matching Project.md metadata."
-    }
-  },
   "provider": {
     "qwen-local": {
       "npm": "@ai-sdk/openai-compatible",
@@ -67,22 +61,6 @@
     }
   },
   "permission": {
-    "external_directory": {
-      "{file:project-memory-root}": "allow",
-      "{file:project-memory-root}/**": "allow"
-    },
-    "read": {
-      "{file:project-memory-root}": "allow",
-      "{file:project-memory-root}/**": "allow"
-    },
-    "edit": {
-      "{file:project-memory-root}": "allow",
-      "{file:project-memory-root}/**": "allow"
-    },
-    "list": {
-      "{file:project-memory-root}": "allow",
-      "{file:project-memory-root}/**": "allow"
-    },
     "aseprite_*": "deny",
     "godot-ai_*": "deny"
   },

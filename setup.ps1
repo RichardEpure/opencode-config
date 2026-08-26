@@ -264,6 +264,7 @@ Initialize-WindowsIntegrationPaths
 New-ManagedLink (Join-Path $ConfigTarget "opencode.jsonc") (Join-Path $Root "opencode\windows.jsonc")
 New-ManagedLink (Join-Path $ConfigTarget "AGENTS.md") (Join-Path $Root "opencode\AGENTS.md")
 New-ManagedLink (Join-Path $ConfigTarget "agents") (Join-Path $Root "opencode\agents")
+New-ManagedLink (Join-Path $ConfigTarget "plugins") (Join-Path $Root "opencode\plugins")
 $portableConfig = Join-Path $ConfigTarget "opencode.json"
 $portableConfigItem = Get-ExistingItem $portableConfig
 if ($null -ne $portableConfigItem)

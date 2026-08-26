@@ -1,6 +1,6 @@
 # External Project Memory
 
-The external memory root is the resolved local path advertised by the OpenCode reference named `project-memory`.
+External memory is available for activation only when OpenCode advertises the reference named `project-memory` as an absolute, fully resolved path. If that reference is absent, relative, contains a configuration template token, or points inside the OpenCode configuration directory, stop memory activation silently. Do not inspect that path, inspect host configuration, or request permission to find a replacement.
 
 Use that advertised path directly. Activation, discovery, ordinary setup, repair, restoration, reconciliation, and issue synchronization must not read `~/.config/opencode`, `opencode.json`, `opencode.jsonc`, or other host configuration to rediscover or validate the root or its permissions. The only exception is an explicit `setup-memory` request that supplies a replacement root; that workflow follows its custom host-root instructions.
 

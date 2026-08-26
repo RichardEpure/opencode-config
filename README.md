@@ -34,12 +34,16 @@ Existing OpenCode installations are left unchanged.
 The first installation backs up the contents of existing real
 `~/.config/opencode` and `~/.agents` directories. Subsequent runs update the
 managed links. Windows links the contents of `~/.agents` individually because
-OpenCode can hold that directory open while loading skills.
+OpenCode can hold that directory open while loading skills. The global plugin
+directory is linked from `opencode/plugins`.
 
 The Linux setup prompts for the project-memory root. Windows defaults to the
 current OneDrive project-memory location and also prompts for the local
 Aseprite executable and MCP checkout. The selected paths are stored as
-untracked machine-local files in `~/.config/opencode`.
+untracked machine-local files in `~/.config/opencode`. A runtime adapter reads
+the memory-root sidecar and advertises only a valid, resolved root; malformed
+or missing settings leave project memory unavailable without agent access to
+the configuration directory.
 
 Linux deploys the portable `opencode.json`. Windows deploys the complete
 Windows-specific `windows.jsonc`; OpenCode selects one config file rather than
