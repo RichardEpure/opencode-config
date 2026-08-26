@@ -27,8 +27,10 @@ Linux:
 ./setup.sh
 ```
 
-The first installation backs up existing real `~/.config/opencode` and
-`~/.agents` directories. Subsequent runs update the managed links.
+The first installation backs up the contents of existing real
+`~/.config/opencode` and `~/.agents` directories. Subsequent runs update the
+managed links. Windows links the contents of `~/.agents` individually because
+OpenCode can hold that directory open while loading skills.
 
 The Linux setup prompts for the protected project-memory parent directory and
 the narrower project-memory root. Windows defaults to the current OneDrive

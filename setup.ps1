@@ -79,6 +79,31 @@ function New-ManagedLink([string]$Path, [string]$Target)
     New-Item -ItemType SymbolicLink -Path $Path -Target (Resolve-Path -LiteralPath $Target) | Out-Null
 }
 
+function Initialize-AgentsDirectory
+{
+    $item = Get-ExistingItem $AgentsTarget
+    $source = Join-Path $Root "agents"
+    $marker = Join-Path $AgentsTarget ".opencode-config-managed"
+
+    if ($null -ne $item -and -not [string]::IsNullOrEmpty([string]$item.LinkType))
+    {
+        New-ManagedLink $AgentsTarget $source
+        return
+    }
+
+    if ($null -ne $item -and -not (Test-Path -LiteralPath $marker))
+    {
+        # OpenCode can hold this directory open while loading skills.
+        Move-ContentsToBackup $AgentsTarget
+    }
+
+    New-Item -ItemType Directory -Path $AgentsTarget -Force | Out-Null
+    Get-ChildItem -LiteralPath $source -Force | ForEach-Object {
+        New-ManagedLink (Join-Path $AgentsTarget $_.Name) $_.FullName
+    }
+    Set-Content -LiteralPath $marker -Value $Root -NoNewline
+}
+
 function Read-ExistingPath([string]$Label, [string]$Default, [bool]$Directory)
 {
     while ($true)
@@ -233,9 +258,9 @@ New-ManagedLink (Join-Path $ConfigTarget "opencode.json") (Join-Path $Root "open
 New-ManagedLink (Join-Path $ConfigTarget "opencode.jsonc") (Join-Path $Root "opencode\windows.jsonc")
 New-ManagedLink (Join-Path $ConfigTarget "AGENTS.md") (Join-Path $Root "opencode\AGENTS.md")
 New-ManagedLink (Join-Path $ConfigTarget "agents") (Join-Path $Root "opencode\agents")
-
-New-ManagedLink $AgentsTarget (Join-Path $Root "agents")
-
 Set-Content -LiteralPath (Join-Path $ConfigTarget ".opencode-config-managed") -Value $Root -NoNewline
+
+Initialize-AgentsDirectory
+
 Write-Host "OpenCode config and skills are linked from $Root"
 Write-Host "Restart OpenCode to load the deployed files."
