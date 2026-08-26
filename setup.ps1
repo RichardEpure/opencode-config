@@ -33,7 +33,7 @@ function Move-ContentsToBackup([string]$Path)
     $backup = "$Path.pre-opencode-config-$Timestamp"
     New-Item -ItemType Directory -Path $backup | Out-Null
     Get-ChildItem -LiteralPath $Path -Force | ForEach-Object {
-        Move-Item -LiteralPath $_.FullName -Destination $backup
+        Move-Item -LiteralPath $_.FullName -Destination $backup -Force
     }
     Write-Host "Backed up the contents of $Path to $backup"
 }
