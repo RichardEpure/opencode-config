@@ -17,17 +17,33 @@ Dioxus Desktop and raw Wry use WebView2 on Windows. Tauri also uses WebView2 and
 
    `WEBVIEW2_USER_DATA_FOLDER` is optional. Omit it only with user approval when the flow intentionally needs the application's existing session. Never point it at or delete the application's normal data directory.
 4. Preserve any existing `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`. Reuse or replace an existing remote-debugging-port argument instead of supplying duplicates.
-5. Launch the project's discovered command in that environment. For example, a Dioxus project may use `dx serve --platform desktop`, but prefer its documented script when one exists.
-6. Poll `http://127.0.0.1:<port>/json/version` and `/json/list` until the launched process exposes the expected target or a bounded timeout expires.
-7. Load `playwright-cli`, attach a named session, list targets, and select the application target by URL or title:
+5. Launch the project's discovered command in that environment. For Dioxus, prefer its documented script or `dx serve --platform desktop` over directly running a Cargo-built executable because the Dioxus CLI may prepare required assets.
+6. When an API-managed PowerShell call must return while the application keeps running, launch across a process boundary that does not retain the API call's output handles. Write an owned temporary `.cmd` that changes to the application directory, sets the child-only environment, runs the discovered command, and redirects both streams to an owned log. Create it with `Win32_Process.Create` rather than `Start-Process` output redirection, whose descendants can retain the redirected handles:
+
+   ```batch
+   @echo off
+   cd /d <application-directory>
+   set "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=<arguments> --remote-debugging-port=<port>"
+   set "WEBVIEW2_USER_DATA_FOLDER=<owned-temporary-directory>"
+   <discovered-command> > <owned-log> 2>&1
+   ```
+
+   ```powershell
+   Invoke-CimMethod -ClassName Win32_Process -MethodName Create `
+       -Arguments @{ CommandLine = 'cmd.exe /d /c "<owned-launcher>.cmd"' }
+   ```
+
+   Record the returned wrapper PID and discover its descendants for cleanup. Treat the log as startup diagnostics; the expected CDP target remains the readiness condition.
+7. Poll `http://127.0.0.1:<port>/json/version` and `/json/list` until the launched process exposes the expected target or a bounded timeout expires.
+8. Load `playwright-cli`, attach a named session, list targets, and select the application target by URL or title:
 
    ```powershell
    playwright-cli -s=desktop-ui attach --cdp=http://127.0.0.1:<port>
    playwright-cli -s=desktop-ui tab-list
    ```
 
-8. Use snapshots, refs, console output, requests, and screenshots exactly as for a browser page.
-9. Detach before stopping the application:
+9. Use snapshots, refs, console output, requests, and screenshots exactly as for a browser page.
+10. Detach before stopping the application:
 
    ```powershell
    playwright-cli -s=desktop-ui detach
