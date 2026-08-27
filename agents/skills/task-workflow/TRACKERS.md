@@ -1,8 +1,8 @@
 # Tracker Adapters
 
-Support GitHub and matching active external project memory. Repository-specific tracker documentation overrides these defaults. Keep version-control integration independent from tracker storage: externally tracked tasks may still use Git branches, worktrees, and a remote.
+Support GitHub and matching active external project memory. Active `Project.md` owns tracker provider and authority; repository tracker documentation may refine public shape and contribution policy without changing that storage choice. Keep version-control integration independent from tracker storage.
 
-Resolve tracker authority before reading or mutating issues. When active project memory exists, use the `tracker.mode` in `Project.md`: `local`, `local-first-github`, or `github-primary`. When GitHub is unavailable and no matching project memory is active, stop without creating `.scratch` or other repository-local workflow documentation.
+Resolve tracker authority before reading or mutating issues. When active project memory has `tracker`, use its `local`, `local-first-github`, or `github-primary` mode. Active memory without `tracker` has issue tracking disabled. When no configured tracker exists, stop without creating `.scratch` or other repository-local workflow documentation.
 
 ## GitHub
 

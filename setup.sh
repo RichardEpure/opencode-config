@@ -66,14 +66,29 @@ remove_or_backup() {
 read_directory() {
     local label="$1"
     local value
+    local canonical
     while true; do
         read -r -p "$label: " value
         if [ -d "$value" ]; then
-            realpath -- "$value"
-            return
+            canonical="$(realpath -- "$value")"
+            if [ "$value" = "$canonical" ]; then
+                printf '%s\n' "$canonical"
+                return
+            fi
+            printf 'Directory must be an absolute canonical path without symbolic links: %s\n' "$value" >&2
+            continue
         fi
         printf 'Directory does not exist: %s\n' "$value" >&2
     done
+}
+
+write_memory_root() {
+    local root_file="$1"
+    local memory_root="$2"
+    local temporary
+    temporary="$(mktemp "$config_target/project-memory-root.XXXXXX")"
+    printf '%s' "$memory_root" > "$temporary"
+    mv -f -- "$temporary" "$root_file"
 }
 
 initialize_memory_path() {
@@ -85,6 +100,7 @@ initialize_memory_path() {
         stored_root="$(cat -- "$root_file")"
         if [ -d "$stored_root" ] \
             && [ "$stored_root" = "$(realpath -- "$stored_root")" ]; then
+            write_memory_root "$root_file" "$stored_root"
             return
         fi
         printf 'Stored project-memory root is invalid and must be configured again.\n' >&2
@@ -93,7 +109,7 @@ initialize_memory_path() {
     local memory_root
     memory_root="$(read_directory 'Project-memory root directory')"
 
-    printf '%s' "$memory_root" > "$root_file"
+    write_memory_root "$root_file" "$memory_root"
 }
 
 install_opencode_if_missing

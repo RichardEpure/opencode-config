@@ -5,102 +5,57 @@ description: Explicitly initialize opt-in external project memory, optionally at
 
 # Setup Memory
 
-Initialize project memory under one dedicated memory root per machine and select its best-effort history provider. This is the only normal entry point for opting a project into the external-memory workflow. Do not run based merely on an unconfigured repository or another skill wanting to write documentation.
+Initialize one project under the host-advertised root. This is the only normal opt-in path. Run as the primary agent; subagents may return identity or migration findings but do not write memory.
 
-Run setup only as the primary agent. A subagent should return identity findings and a proposed setup without writing memory.
+Read the project-memory [artifact routing](../project-memory/ARTIFACT-ROUTING.md), [memory format](../project-memory/MEMORY-FORMAT.md), [concurrency](../project-memory/CONCURRENCY.md), and [history](../project-memory/HISTORY.md) before applying setup.
 
-Read [the shared memory format](../project-memory/MEMORY-FORMAT.md), [concurrency contract](../project-memory/CONCURRENCY.md), and [history contract](../project-memory/HISTORY.md) before writing.
+## 1. Resolve the root
 
-## 1. Resolve the machine memory root
+Use the advertised root without reading host configuration. If the user supplies a replacement root, follow [HOST-ROOT.md](HOST-ROOT.md), persist it only after approval, require an OpenCode restart, and stop before project initialization.
 
-Use the root advertised by the host adapter directly, without reading host configuration to rediscover or validate it. If the user supplies a custom absolute root, follow [HOST-ROOT.md](HOST-ROOT.md) and complete the host reconfiguration before continuing; this explicit replacement workflow is the only branch that may inspect or update host configuration.
+## 2. Establish identity
 
-Use the selected root for setup. Inspect only immediate entry names, `Index.md`, and immediate `Project.md` metadata needed to establish that it is a dedicated memory root.
+For Git, collect the absolute worktree root, repository directory name, resolved Git common directory, normalized identity remote when available, and remote owner when safely derivable. For a non-Git directory, ask the user to confirm the project root. Generate an immutable non-nil UUID.
 
-## 2. Establish project identity
+Check `<repository-name>` first. If it belongs to another identity, check or propose `<remote-owner>--<repository-name>`. Use path, common directory, or identity remote to detect an existing registration. An independent clone with the same normalized identity remote shares the existing memory: add its path and resolved common directory to that registration. Present moved or malformed registrations as `repair-memory`; never merge from a folder name alone.
 
-For a Git project, determine:
+When a valid active registration matches by identity remote, use this dedicated shared-clone branch instead of continuing setup:
 
-- absolute worktree root and repository directory name
-- Git common directory, resolving worktree indirection
-- every configured remote, normalized without credentials or trailing `.git`
-- one designated identity remote, normally `origin`; ask when `origin` is absent or clearly not the project's identity
-- remote owner when one can be derived safely
+1. Preview only the current repository path and resolved Git common directory to be added. Do not reselect history or tracker settings, import records, or initialize files.
+2. After approval, acquire the existing project's lock for `Project.md`, re-read its identity, and stop if the remote or metadata changed incompatibly.
+3. Add the normalized path and common directory without removing prior registrations, verify `Project.md`, attempt routine history under the lock, then release it.
+4. Re-read `Index.md` and add its Active row only if missing. Report the shared memory path and stop; do not run the remaining initialization sections.
 
-For a non-Git directory, do not guess the project root. Present the plausible root and ask the user to confirm or provide it. Record no Git fields that cannot be established.
+## 3. Route existing material
 
-Generate an immutable UUID for `memory-id`. Paths in metadata use absolute forward-slash form. Repository moves, clone paths, and remote changes update matching evidence; they never change `memory-id`.
+Inspect repository instructions and existing documentation conventions. Maintained product, API, architecture, and contribution documentation stays in the repository and may be linked from external memory.
 
-## 3. Prevent duplicate memory
+Identify prior AI-continuity files such as `CONTEXT.md`, private ADR collections, research, plans, or local issue records. Present migration candidates and ask which to import. Imported content becomes self-contained external memory, preserves useful evidence, omits secrets and cheap repository facts, and leaves source files untouched. Report selected legacy files that are safe for the user to delete; never delete them during setup.
 
-Inspect likely directories and immediate `Project.md` metadata under the memory root. Use path, Git common directory, and the designated normalized identity remote as matching evidence. Keep secondary remotes as informational metadata only.
+When no repository documentation convention exists, create no repository docs.
 
-- If the same Git common directory is already registered, reuse that project memory.
-- If the matching registration has `setup-complete: false`, resume its setup after revalidating identity and existing files; never create a replacement registration.
-- If an independent clone matches a registered remote, ask whether it should share that memory or remain separate unless the user's intent is already explicit.
-- If metadata suggests an existing registration was moved or renamed, stop before creating a duplicate and present `repair-memory` as the applicable operation.
-- Never merge projects based only on a folder name.
+## 4. Choose optional features
 
-Use `<repository-name>` when available. If that directory belongs to another identity, use `<remote-owner>--<repository-name>`. If no reliable owner exists, ask for a short disambiguating prefix.
+Ask neutrally among available history providers:
 
-## 4. Inspect existing documentation
+- Git is available when installed.
+- OneDrive is available only when the memory root resolves under Personal OneDrive.
 
-Read relevant repository instructions and sample enough existing documentation to identify possible prior AI memory, including `CONTEXT.md`, context maps, ADRs, agent setup files, research, plans, and local issue records.
+Ask whether issue tracking should be enabled. If disabled, omit `tracker` and do not create `Issues/`. If enabled, choose `local`, `local-first-github`, or `github-primary`, set `next-local-id: 1`, and require a confirmed repository for GitHub modes. Defer label mapping until first needed.
 
-Do not infer authorship with confidence. Present migration candidates, explain how each would map into the external structure, and ask which, if any, the user wants imported.
+## 5. Preview
 
-Migration transfers canonical ownership of selected AI memory into the external record. It is non-destructive only in that setup leaves repository files untouched:
+Show project identity, destination, root, selected history provider, optional tracker mode, initial files, migrations, and unresolved ambiguities. Proceed only after explicit confirmation.
 
-- Rewrite selected durable content as a self-contained external record that remains complete if the repository source is deleted immediately afterward.
-- Do not store a migration banner, original file path, link to the original, or statement that the repository copy remains authoritative.
-- Preserve underlying evidence and citations when useful, but not provenance about the repository file that happened to contain them.
-- Rewrite internal links to external-memory targets or include the required context directly. The migrated record must not depend on the source file.
-- Resolve contradictions before completing migration; otherwise leave the candidate unmigrated and ask the user.
-- Do not import secrets, generated output, routine logs, or content cheaply rediscovered from the repository.
+## 6. Create and activate
 
-## 5. Configure issue tracking
+1. Create the candidate project directory and acquire its simple lock for all initial paths.
+2. Re-read the destination and root `Index.md`; stop on a collision or incompatible concurrent change.
+3. Write selected imported records and a short `State.md` router.
+4. Write valid version 2 `Project.md` last with `status: active`, then verify every initial record and link.
+5. For Git history, initialize the immediate project-memory repository, exclude `/.history/`, and attempt `memory: initialize` while retaining the lock. Warn and continue if it fails. OneDrive requires no action.
+6. Release the lock. Re-read `Index.md`, then add or reconcile one Active row without overwriting a competing change.
 
-If a GitHub remote exists, ask the user to choose one mode:
+If setup fails before any memory write, release the lock. If it fails after a partial write, leave the lock and report affected paths for explicit recovery. A directory without a valid active `Project.md` never activates.
 
-- `local`: external memory is the issue tracker.
-- `local-first-github`: issues begin locally and may later be published.
-- `github-primary`: GitHub is canonical, with local drafts allowed.
-
-Without a GitHub remote, default to `local` unless the user supplies a GitHub repository explicitly. Store the mode and `owner/repository` in `Project.md`. Defer label mapping until synchronization first needs labels.
-
-## 6. Preview
-
-Select the history provider from the local root according to the history contract. Use ordinary local filesystem operations inside a OneDrive-backed root, but do not install or import Graph modules, inspect authentication, bind a drive, query Graph, or inspect synchronization status during setup.
-
-Before writing, show:
-
-- resolved project identity and destination directory
-- selected machine memory root and any host-adapter change
-- tracker mode
-- files to create
-- selected migration actions
-- unresolved ambiguities
-- selected best-effort history provider
-
-Proceed only after the user confirms the preview. Provider availability does not block local setup.
-
-## 7. Create and activate
-
-The initial records are:
-
-- `Project.md` with valid versioned metadata and a useful durable overview
-- `State.md` with the current phase, immediate objective, blockers, and next action
-- root `Index.md` when absent, or one reconciled human-readable row when activation succeeds
-
-Create all other files and directories lazily. Use standard relative Markdown links.
-
-1. Establish the candidate project directory and its `.history/locks/` directory, atomically acquire its project lock, and re-read the candidate and root metadata. Recompute or re-preview any conflict before continuing.
-2. Initialize coordination in phase `applying`. Write imported records and `State.md`, then write `Project.md` last with `setup-complete: false`. Leave an existing root index without an active row for this project.
-3. Verify every migrated record has no reference to or dependency on its repository source and would survive that source's deletion without missing rationale or broken links.
-4. Re-read all setup targets for concurrent changes. Build the exact activating `Project.md` bytes in process, atomically replace the local canonical file, and verify it byte-for-byte. A local failure leaves coordination `applying` and setup incomplete.
-5. Increment generation once. For Git, attempt repository initialization and `memory: initialize` according to the history contract while retaining the lock. Report a failure as a warning without undoing activation.
-6. Atomically set coordination to `idle`, release the project lock, then re-read root `Index.md` and its fingerprint. Stop on a competing root edit; otherwise reconcile an Active row and report the project as active.
-
-`setup-complete: true` means local memory initialization and activation completed. History authentication, synchronization, repository initialization, and commits are best-effort and do not control this marker.
-
-Re-read existing targets immediately before writing. Never overwrite a conflicting project directory, synchronization conflict copy, or ambiguous canonical file. Finish by reporting the active memory path, imported records, repository files now safe for the user to delete, tracker mode, host restart requirement, and important unresolved questions. Keep the deletion list in the response, not in memory.
+Finish with the active path, imported records, optional tracker, history provider, legacy deletion candidates, and unresolved questions.

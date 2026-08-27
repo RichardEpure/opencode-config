@@ -7,6 +7,8 @@ description: Coordinate tracker-backed implementation across fresh sessions. Use
 
 Turn a resolved outcome into ordinary issues that separate OpenCode sessions can implement safely. This skill owns decomposition, task execution, and parent integration end to end; follow its workflow directly.
 
+Resolve durable artifacts through the project-memory [artifact-routing contract](../project-memory/ARTIFACT-ROUTING.md).
+
 Read [CONTRACT.md](CONTRACT.md) for every mode, then take exactly one branch:
 
 - **Decompose:** For `split`, `break down`, or a problem that needs fresh-session work, follow [DECOMPOSE.md](DECOMPOSE.md).

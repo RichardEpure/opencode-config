@@ -41,9 +41,11 @@ The Linux setup prompts for the project-memory root. Windows defaults to the
 current OneDrive project-memory location and also prompts for the local
 Aseprite executable and MCP checkout. The selected paths are stored as
 untracked machine-local files in `~/.config/opencode`. A runtime adapter reads
-the memory-root sidecar and advertises only a valid, resolved root; malformed
-or missing settings leave project memory unavailable without agent access to
-the configuration directory.
+the memory-root sidecar and advertises the selected canonical directory in agent
+system context with scoped permissions. It also resolves the deployed
+`~/.agents/skills` link and grants read-only access to that installed skills
+tree, regardless of the checkout location. Malformed or missing settings leave
+project memory unavailable without agent access to the configuration directory.
 
 Linux deploys the portable `opencode.json`. Windows deploys the complete
 Windows-specific `windows.jsonc`; OpenCode selects one config file rather than

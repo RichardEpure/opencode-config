@@ -2,19 +2,16 @@
 
 A supplied absolute root replaces the one memory root for this machine. It is not a per-project override.
 
-## Validate the root
+## Validate and preview
 
-- Canonicalize the root for the preview and use it for memory setup.
-- Do not follow child symlinks, junctions, mounts, or reparse points outside it.
-- Require a dedicated project-memory directory rather than a filesystem root, home directory, general projects directory, or mixed-purpose notes directory.
-- If the directory exists, inspect only immediate names, `Index.md`, and immediate `Project.md` metadata. Do not open unexpected entries. Require an empty or recognizably initialized dedicated root.
+- Require an existing canonical directory.
+- Reject a root path that traverses a symbolic link or junction.
+- Show the old and new path strings and warn that projects under the old root will no longer be discovered. Do not access the old root.
 
-## Persist the replacement
+Obtain approval before changing host state.
 
-Preview the old and new path strings and warn that projects under the old root will no longer be discovered. Do not access the old root.
+## Persist
 
-For OpenCode, atomically replace the machine-local `project-memory-root` sidecar in its global configuration directory. Write only the canonical absolute root path with no trailing newline. The project-memory adapter derives the reference and its exact permission allows from that sidecar; do not edit repository configuration or generated permission rules.
+Atomically replace the machine-local `project-memory-root` sidecar in the global OpenCode configuration directory. Write only the canonical absolute path with no trailing newline. Preserve unrelated host configuration.
 
-Other hosts should update their equivalent reference and permission adapter atomically. Preserve unrelated host configuration.
-
-If the host cannot grant access to exactly the replacement in the current session, persist the adapter change and stop before initialization. OpenCode configuration changes always require a restart, even when setup can safely continue in the current session.
+The runtime adapter derives the system reference and permissions from the sidecar. Stop after persisting the replacement and tell the user to restart OpenCode, then run `setup-memory` again under the newly advertised root.

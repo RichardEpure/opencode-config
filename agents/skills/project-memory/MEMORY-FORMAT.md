@@ -1,22 +1,20 @@
 # Memory Format
 
-Create only records with useful content. Use standard Markdown links such as `[Current state](State.md)` and YAML frontmatter for machine-managed metadata.
+Create only records with durable value. Use standard Markdown links and YAML frontmatter for machine-read metadata.
 
 ## Layout
 
 ```text
-repos/
-  .history/
-    provider.json
+<memory-root>/
   Index.md
-  project-name/
+  <repository-name>/
     Project.md
     State.md
     Open Questions.md
     Glossary.md
     Decisions/
     Work/
-      workstream-name/
+      <workstream>/
         Brief.md
         State.md
         Plan.md
@@ -29,68 +27,62 @@ repos/
     Explanations/
     Archive/
       Issues/
+      Work/
     .history/
-      coordination.json
-      locks/
+      lock
 ```
 
-`Project.md` and `State.md` are created by `setup-memory`. Everything else is lazy.
+`Project.md` and `State.md` are created by `setup-memory`. Everything else is lazy. `Issues/` exists only when `Project.md` configures a tracker.
 
-Root and project `.history/` directories are reserved adapter metadata, created only when the selected history or concurrency adapter needs them. Do not link them from notes, edit them as memory, migrate them between providers, or treat them as durable project knowledge. Root `provider.json` lazily binds the memory root to a confirmed Personal OneDrive only when physical history is first requested. Project `coordination.json` and `locks/` follow [the concurrency contract](CONCURRENCY.md) and never contain intended memory content.
+`.history/lock` is operational metadata governed by [CONCURRENCY.md](CONCURRENCY.md). It is excluded from Git history and is never linked or treated as project knowledge. A Git history provider also creates a `.git/` directory in the immediate project-memory directory.
 
 ## Project.md
 
-Use this metadata shape:
+Use this metadata shape, omitting optional fields that do not apply:
 
 ```yaml
 ---
-memory-version: 1
-memory-id: 00000000-0000-0000-0000-000000000000
-setup-complete: true
+memory-version: 2
+memory-id: 00000000-0000-0000-0000-000000000001
+status: active
 repository-name: project-name
 repository-paths:
   - C:/path/to/project-name
 git-common-directories:
   - C:/path/to/project-name/.git
-identity-remote-name: origin
 identity-remote: github.com/owner/project-name
-remotes:
-  - github.com/owner/project-name
-status: active
+history: git
 tracker:
   mode: local-first-github
   github: owner/project-name
+  next-local-id: 1
   github-labels: {}
 ---
 ```
 
-`Project.md` activates memory only when `memory-version` is supported, `memory-id` is a valid UUID, `setup-complete` is exactly `true`, `status` is `active`, and identity evidence matches. `setup-complete: true` means the local memory records were written, atomically activated, and verified; history-provider availability does not affect activation.
+Required fields are `memory-version: 2`, a non-nil UUID `memory-id`, `status`, `repository-name`, and `history`. Valid statuses are `active` and `inactive`. Valid history providers are `git` and `onedrive`. Omit `tracker` when issue tracking is disabled.
 
-For identity comparison:
+The body is a compact durable charter containing only useful purpose, scope, explicit exclusions, constraints, external dependencies, and project-level success conditions that cannot be inferred cheaply from the repository. Current status, terminology, implementation detail, and plans belong elsewhere.
 
-- `repository-paths` contains project roots, never arbitrary current subdirectories.
-- Resolve paths to absolute forward-slash form, remove trailing separators, and resolve symlinks or junctions when feasible.
-- Compare Windows drive and UNC paths case-insensitively; use platform-native case rules elsewhere.
-- `git-common-directories` uses the same path rules and records the resolved common directory, not a worktree `.git` pointer file.
-- `identity-remote-name` names the one remote selected during setup as project identity, normally `origin`; `identity-remote` stores its normalized value. Only this pair participates in remote-only activation.
-- Normalize GitHub SSH, SCP-like, and HTTPS remotes to lowercase `github.com/owner/repository`, without credentials or trailing `.git`.
-- For other hosts, lowercase the host, remove credentials and trailing `.git`, and preserve path case unless the host is known to be case-insensitive.
+## Identity and activation
 
-Omit unavailable values rather than inventing them.
+Use `<repository-name>` as the normal project directory. Only when that immediate directory belongs to another identity, use `<remote-owner>--<repository-name>` or ask for a short namespace when no owner is available.
 
-The body contains durable information that cannot be inferred cheaply from the repository:
+Ordinary activation checks only those likely directory names. A candidate activates only when every required field above is valid, status is `active`, and at least one available identity signal matches without another signal clearly identifying a different project:
 
-- purpose and intended outcome
-- scope and explicit exclusions
-- stakeholders or external dependencies when relevant
-- durable constraints
-- observable measures of success
+- an exact registered project root or its current descendant
+- an exact resolved Git common directory
+- the normalized identity remote
 
-Do not turn `Project.md` into current status, a glossary, or a plan.
+Paths are absolute forward-slash paths without trailing separators. Compare Windows drive and UNC paths case-insensitively. `git-common-directories` records the resolved common directory, not a worktree `.git` pointer file.
+
+Normalize GitHub SSH, SCP-like, and HTTPS remotes to lowercase `github.com/owner/repository` without credentials or trailing `.git`. For other hosts, lowercase the host, remove credentials and trailing `.git`, and preserve path case unless the host is known to be case-insensitive.
+
+Do not scan every project during ordinary activation. Use `Index.md` or broader immediate metadata discovery only during explicit setup or repair. Version 1 memory requires a previewed `repair-memory` migration and never upgrades on access.
 
 ## Index.md
 
-The root index is human-readable and contains one row per immediate project directory:
+The root index is a human registry, not an activation database:
 
 ```markdown
 # Project Memory
@@ -100,58 +92,55 @@ The root index is human-readable and contains one row per immediate project dire
 | [Project name](project-name/Project.md) | owner/project-name | Active |
 ```
 
-Metadata in `Project.md`, not the index, determines identity. Update the index when setup or repair creates, renames, archives, or materially re-identifies a project.
+Keep active and inactive registrations in the index. Re-read it immediately before a focused update; if it changed incompatibly, stop rather than overwriting it.
 
 ## State.md
 
-Keep this short and current. Include only:
+Keep root state to one screen. It is a router containing:
 
-- current phase and immediate objective
-- active workstreams as relative links
-- blockers
-- next action
-- latest material verification state when it affects what happens next
+- active workstreams as relative links, each with a short status or next action
+- project-wide blockers
+- one immediate project-level next action only when it adds information
+- material verification state only when it affects what happens next
 
-Rewrite stale entries. Do not append dated progress entries.
+Rewrite stale entries. Do not append a progress diary or duplicate workstream plans.
 
-## Open Questions.md
+## Questions and glossary
 
-Create this lazily for unresolved project-wide choices or missing evidence that spans workstreams. Order questions by what blocks progress and remove them when resolved. Workstream-specific questions remain with their workstream.
+Create `Open Questions.md` only for unresolved project-wide choices or evidence gaps. Workstream-specific questions remain with their workstream. Before removing a resolved question, route a durable answer to the relevant decision, research, explanation, charter, or brief.
 
-## Glossary.md
-
-Define only project-specific domain concepts. Pick one canonical term, provide a tight definition, and list avoided synonyms when useful. Keep implementation details elsewhere.
+`Glossary.md` contains only project-specific canonical terms, tight definitions, and useful avoided synonyms. Existing repository domain documentation remains authoritative for what it documents; link to it instead of copying it.
 
 ## Decisions
 
-Use sequential names such as `Decisions/0001-use-postgres.md`. Scan active and archived decision records before allocating the next number.
+Use sequential names such as `Decisions/0001-use-postgres.md`. Allocate the next number across the existing `Decisions/` directory.
 
-A decision records an accepted, consequential trade-off that is hard to reverse or surprising without context. Include the decision, context, rationale, and only useful consequences or rejected alternatives. Use frontmatter for `date` and `status`. A replacement decision uses `supersedes`; the replaced decision becomes `status: superseded` and uses `superseded-by`. Values are relative links from the decision file. Preserve superseded records and link both directions.
+A decision records an accepted consequential trade-off that is costly to reverse or surprising without context. Include context, decision, rationale, useful consequences, and evidence. Frontmatter contains `date` and `status`; valid statuses are `accepted` and `superseded`.
 
-Do not preserve a proposal that was corrected or abandoned before acceptance merely to narrate activity. When an accepted decision is reversed, never restore old current-state files as a substitute for a replacement decision; implementation and constraints may have changed since the original was accepted.
+When a decision replaces another, the new record uses `supersedes`, the old record uses `superseded-by`, and both values are relative links. Keep both records in `Decisions/`. A repository ADR covering the same choice is linked as the maintained public record; external memory keeps only supplementary context.
+
+Remove corrected or abandoned pre-acceptance proposals rather than preserving an activity narrative.
 
 ## Workstreams
 
-Use a kebab-case directory under `Work/` for each concurrent feature, investigation, or substantial maintenance effort.
+Use a kebab-case directory under `Work/` for a concurrent feature, investigation, or substantial multi-session maintenance effort. Create only what it needs:
 
-- `Brief.md`: problem, outcome, scope, constraints, and success criteria.
-- `State.md`: workstream-specific current state, blocker, and next action.
-- `Plan.md`: implementation strategy and independently valuable vertical slices.
-- `Open Questions.md`: unresolved decisions or missing evidence, ordered by what blocks progress.
+- `Brief.md`: accepted problem, outcome, scope, constraints, and success criteria
+- `State.md`: current workstream status, blocker, and next action
+- `Plan.md`: useful implementation strategy, not a second issue list
+- `Open Questions.md`: unresolved choices or evidence gaps
 
-Create only the records the workstream needs. Root `State.md` links active workstreams rather than duplicating their detail.
-
-When work completes, remove it from root state and move the workstream into `Archive/`, preserving final outcome and durable links. Move generally useful decisions and explanations to their canonical project-level locations first.
+When work completes, route generally useful decisions, research, and explanations to their project collections. Retain `Brief.md`, create a compact verified `Outcome.md`, remove transient state, plan, and resolved questions, then move the directory to `Archive/Work/`. Update known direct links and remove the workstream from root state.
 
 ## Research and explanations
 
-Research records evidence and cites primary sources with URLs, repository paths, document names, or people and dates. Research does not silently become a decision.
+Research records an expensive-to-recover question, conclusions, primary evidence, date or source version, uncertainty, and a recheck condition when relevant. Raw browsing notes and cheap repository facts do not belong.
 
-Explanations capture durable, non-obvious understanding likely to help a future agent or human. Do not cache facts that are easy to recover from the repository.
+Explanations capture durable non-obvious understanding with repository or source anchors and the condition that would invalidate it. Material intended for repository users follows the shared artifact-routing contract instead.
 
 ## Naming and links
 
-- Use `Project.md`, `State.md`, and other canonical names exactly as shown.
+- Use canonical filenames exactly as shown.
 - Use kebab-case for workstreams and collection entries.
-- Use relative Markdown links, not Obsidian wikilinks, embeds, Dataview, or plugin syntax.
-- Keep links relative to the current note so the project directory remains portable.
+- Keep numbered IDs for decisions and local issues; other collections use descriptive names.
+- Use relative Markdown links, not Obsidian syntax or plugin features.

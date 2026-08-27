@@ -1,39 +1,42 @@
 ---
 name: repair-memory
-description: Explicitly diagnose and repair external project-memory identity, paths, directory names, links, index entries, or schema. Use only when the user asks to repair, relocate, rename, or reconcile project memory.
+description: Explicitly diagnose and repair external project-memory identity, paths, directory names, links, index entries, stale locks, or schema. Use only when the user asks to repair, relocate, rename, migrate, or reconcile project memory.
 ---
 
 # Repair Memory
 
-Repair external memory under the host-provided memory root. Use that root directly; do not inspect host configuration to rediscover or validate it or its permissions. This skill is explicit and non-destructive. It may inspect immediate project metadata to find a registration that ordinary activation cannot resolve.
+Use the host-advertised root directly. Repair is explicit, previewed, and non-destructive. It may inspect immediate project metadata that ordinary activation cannot use. Run writes only as the primary agent.
 
-Perform discovery and repair under the configured root. Do not follow a symlink, junction, mount, or reparse point outside it.
+Read the shared [memory format](../project-memory/MEMORY-FORMAT.md), [concurrency](../project-memory/CONCURRENCY.md), and [history](../project-memory/HISTORY.md).
 
-Run repair only as the primary agent. A subagent should return diagnostic findings and a proposed repair without writing memory.
+## Diagnose
 
-Read [the shared memory format](../project-memory/MEMORY-FORMAT.md), [concurrency contract](../project-memory/CONCURRENCY.md), and [history contract](../project-memory/HISTORY.md) before proposing changes.
+Collect current project path, repository name, Git common directory, normalized identity remote, and owner when available. Compare the likely directories, root `Index.md`, and immediate `Project.md` metadata. Account for moves, worktrees, clone choices, basename collisions, inactive registrations, broken links, synchronization conflicts, stale locks, and schema version.
 
-## 1. Diagnose
+## Preview
 
-Collect the current project root, Git common directory, normalized remotes, repository name, and remote owner when available. Compare them with `Index.md` and immediate `Project.md` metadata.
+Show exact metadata, path, directory, link, index, archive, lock, and schema changes. Separate unambiguous repairs from choices. Preserve `memory-id` for the same logical project. Never merge, separate, discard, activate, or force-release memory without explicit approval.
 
-Account for moves, renamed remotes, worktrees, clones, basename collisions, duplicate identities, malformed or obsolete metadata, stale index rows, broken relative links, synchronization conflicts, and old schema versions. Do not read unrelated project content.
+For version 1 to version 2 migration:
 
-## 2. Build a repair preview
+- preserve `memory-id`, repository name, paths, Git common directories, identity remote, charter, and durable records
+- remove `setup-complete`, `identity-remote-name`, and the informational `remotes` list
+- ask neutrally for the `history` provider
+- retain tracker configuration when still wanted; otherwise omit it
+- initialize `tracker.next-local-id` to one more than the highest existing local issue ID
+- create `Archive/Work/` and reconcile completed workstreams as `Brief.md` plus `Outcome.md`
+- inspect old coordination and lock artifacts; remove them only after confirming no write is active
+- write `memory-version: 2` last and preserve `active` or `inactive` status; only an explicitly approved activation changes an inactive project to active
 
-Separate unambiguous metadata refreshes, directory or link changes, schema upgrades, and conflicts requiring a decision. Show old and proposed paths, metadata, links, index changes, and collision risks. Recommend a resolution, but let the user decide whether memories are shared, separated, renamed, or merged.
+Version 1 never upgrades during ordinary access.
 
-Never infer that two projects are identical from their directory names alone. Never merge or discard content automatically.
+## Apply
 
-## 3. Apply safely
+1. Re-read all affected files and destinations.
+2. Resolve or explicitly force-release stale locks before mutation, then acquire the simple project lock.
+3. Re-read targets under the lock and stop on semantic conflict.
+4. Apply only approved changes, preserve unknown durable content, and validate relative links and identity again.
+5. Attempt Git history when selected; warn on failure. Release the lock.
+6. Re-read and reconcile `Index.md`, including Active or Inactive status, without overwriting a competing root edit.
 
-After approval:
-
-1. Re-read affected files and destinations; stop on concurrent or ambiguous changes.
-2. Acquire each affected project's lock before project-scoped mutation. Repair malformed coordination from local canonical files; access physical history only when the user explicitly authorizes it. Use optimistic fingerprints for root `Index.md` and provider metadata; no root lock exists.
-3. Preserve `memory-id` for the same logical project and never merge or discard content automatically.
-4. Apply approved path, remote, directory, link, index, and schema changes without dropping unknown fields or durable content.
-5. Preserve `setup-complete: true` only when local evidence confirms memory setup completed. To restore a false marker, require `setup-memory` to resume local activation; repair never writes an activating marker directly.
-6. Validate project-relative links and identity signals again, attempt best-effort Git history when selected, finish coordination `idle`, then release the locks.
-
-This skill never modifies the source Git repository or GitHub; best-effort history in the dedicated project-memory Git repository is allowed. Finish with a concise repair report, history warnings, and unresolved risks.
+Repair never modifies the source repository or GitHub. Report changed records, removed operational artifacts, history warnings, and unresolved risks.

@@ -11,7 +11,12 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $Root = $PSScriptRoot
-$ConfigTarget = Join-Path $HOME ".config\opencode"
+$ConfigBase = if ([string]::IsNullOrWhiteSpace($env:XDG_CONFIG_HOME)) {
+    Join-Path $HOME ".config"
+} else {
+    $env:XDG_CONFIG_HOME
+}
+$ConfigTarget = Join-Path $ConfigBase "opencode"
 $AgentsTarget = Join-Path $HOME ".agents"
 $Timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 
@@ -188,6 +193,30 @@ function Assert-NoFileSystemLinks([string]$Path)
     }
 }
 
+function Set-AtomicText([string]$Path, [string]$Value)
+{
+    $temporary = "$Path.$PID.tmp"
+    $backup = "$Path.$PID.bak"
+    [IO.File]::WriteAllText($temporary, $Value, [Text.UTF8Encoding]::new($false))
+    try
+    {
+        if (Test-Path -LiteralPath $Path)
+        {
+            [IO.File]::Replace($temporary, $Path, $backup)
+            Remove-Item -LiteralPath $backup -Force -ErrorAction SilentlyContinue
+        }
+        else
+        {
+            [IO.File]::Move($temporary, $Path)
+        }
+    }
+    finally
+    {
+        Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $backup -Force -ErrorAction SilentlyContinue
+    }
+}
+
 function Initialize-MemoryPath
 {
     $rootFile = Join-Path $ConfigTarget "project-memory-root"
@@ -204,6 +233,7 @@ function Initialize-MemoryPath
         {
             $memoryRoot = Get-NormalizedPath $defaultRoot $true
             Assert-NoFileSystemLinks $memoryRoot
+            Set-AtomicText $rootFile $memoryRoot
             Remove-Item -LiteralPath $legacyParentFile -Force -ErrorAction SilentlyContinue
             return
         }
@@ -216,7 +246,7 @@ function Initialize-MemoryPath
     $memoryRoot = Resolve-ConfiguredPath $ProjectMemoryRoot "Project-memory root directory" $defaultRoot $true
     Assert-NoFileSystemLinks $memoryRoot
 
-    Set-Content -LiteralPath $rootFile -Value $memoryRoot -NoNewline
+    Set-AtomicText $rootFile $memoryRoot
     Remove-Item -LiteralPath $legacyParentFile -Force -ErrorAction SilentlyContinue
 }
 

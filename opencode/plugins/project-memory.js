@@ -15,9 +15,49 @@ function comparable(value) {
   return process.platform === "win32" ? normalized.toLowerCase() : normalized
 }
 
-function isInside(parent, candidate) {
-  const relative = path.relative(parent, candidate)
-  return relative === "" || (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative))
+function samePath(left, right) {
+  return comparable(left) === comparable(right)
+}
+
+function xml(value) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;")
+}
+
+function referencePrompt(root) {
+  return [
+    "Project references provide additional directories that can be accessed when relevant.",
+    "<available_references>",
+    "  <reference>",
+    "    <name>project-memory</name>",
+    `    <path>${xml(root)}</path>`,
+    `    <description>${xml(REFERENCE_DESCRIPTION)}</description>`,
+    "  </reference>",
+    "</available_references>",
+  ].join("\n")
+}
+
+async function installedSkillsRoots(skillsDirectory) {
+  if (!path.isAbsolute(skillsDirectory)) return []
+
+  try {
+    const deployed = path.resolve(skillsDirectory)
+    const canonical = await realpath(deployed)
+    const [metadata, projectMemory, setupMemory] = await Promise.all([
+      stat(canonical),
+      stat(path.join(canonical, "project-memory", "SKILL.md")),
+      stat(path.join(canonical, "setup-memory", "SKILL.md")),
+    ])
+    if (!metadata.isDirectory() || !projectMemory.isFile() || !setupMemory.isFile()) return []
+
+    return [...new Set([deployed, canonical].map((value) => value.replaceAll(path.sep, "/")))]
+  } catch {
+    return []
+  }
 }
 
 async function configuredMemoryRoot() {
@@ -25,19 +65,19 @@ async function configuredMemoryRoot() {
   let configured
 
   try {
-    configured = (await readFile(path.join(config, "project-memory-root"), "utf8")).trim()
+    configured = await readFile(path.join(config, "project-memory-root"), "utf8")
   } catch {
     return undefined
   }
 
-  if (!configured || configured.includes("\n") || configured.includes("\r") || !path.isAbsolute(configured)) {
+  if (!configured || configured !== configured.trim() || !path.isAbsolute(configured)) {
     return undefined
   }
 
   try {
     const canonical = await realpath(configured)
     const metadata = await stat(canonical)
-    if (!metadata.isDirectory() || comparable(configured) !== comparable(canonical) || isInside(config, canonical)) {
+    if (!metadata.isDirectory() || !samePath(configured, canonical)) {
       return undefined
     }
     return canonical.replaceAll(path.sep, "/")
@@ -46,35 +86,55 @@ async function configuredMemoryRoot() {
   }
 }
 
-function allowMemoryRoot(permission, tool, root) {
+function allowPaths(permission, tool, patterns) {
+  if (patterns.length === 0) return
   const existing = permission[tool]
-  const rules = typeof existing === "string" ? { "*": existing } : { ...(existing || {}) }
-  rules[root] = "allow"
-  rules[`${root}/**`] = "allow"
+  const existingRules = typeof existing === "string" ? { "*": existing } : { ...(existing || {}) }
+  const rules = {}
+  if (existingRules["*"] !== undefined) rules["*"] = existingRules["*"]
+  for (const pattern of patterns) {
+    rules[pattern] = "allow"
+    rules[`${pattern}/**`] = "allow"
+  }
+  for (const [pattern, action] of Object.entries(existingRules)) {
+    if (pattern !== "*") rules[pattern] = action
+  }
   permission[tool] = rules
 }
 
-export const ProjectMemoryAdapter = async () => {
+function permissionPatterns(root, worktree) {
+  if (!worktree) return [root]
+  // OpenCode evaluates read/edit targets relative to the current worktree.
+  const relative = path.relative(worktree, root).replaceAll(path.sep, "/")
+  return relative && relative !== root ? [root, relative] : [root]
+}
+
+export const ProjectMemoryAdapter = async ({ worktree } = {}) => {
   const root = await configuredMemoryRoot()
   if (!root) return {}
+  const memoryPatterns = permissionPatterns(root, worktree)
+  const skillsDirectory = path.join(homedir(), ".agents", "skills")
+  const skillsRoots = await installedSkillsRoots(skillsDirectory)
+  const skillsPatterns = [...new Set(skillsRoots.flatMap((skillsRoot) => permissionPatterns(skillsRoot, worktree)))]
 
   return {
     config: (config) => {
-      config.references ||= {}
-      config.references["project-memory"] = {
-        path: root,
-        description: REFERENCE_DESCRIPTION,
-      }
-
       if (typeof config.permission === "string") {
         config.permission = { "*": config.permission }
       } else {
         config.permission ||= {}
       }
 
-      for (const tool of ["external_directory", "read", "edit", "list"]) {
-        allowMemoryRoot(config.permission, tool, root)
+      allowPaths(config.permission, "external_directory", [root, ...skillsRoots])
+      for (const tool of ["read", "edit", "list"]) {
+        allowPaths(config.permission, tool, memoryPatterns)
       }
+      for (const tool of ["read", "glob", "grep", "list"]) {
+        allowPaths(config.permission, tool, skillsPatterns)
+      }
+    },
+    "experimental.chat.system.transform": async (_input, output) => {
+      output.system.push(referencePrompt(root))
     },
   }
 }
