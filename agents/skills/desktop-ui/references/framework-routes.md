@@ -33,8 +33,8 @@ Dioxus Desktop and raw Wry use WebView2 on Windows. Tauri also uses WebView2 and
        -Arguments @{ CommandLine = 'cmd.exe /d /c "<owned-launcher>.cmd"' }
    ```
 
-   Record the returned wrapper PID and discover its descendants for cleanup. Treat the log as startup diagnostics; the expected CDP target remains the readiness condition.
-7. Poll `http://127.0.0.1:<port>/json/version` and `/json/list` until the launched process exposes the expected target or a bounded timeout expires.
+   The launcher file is required for this route: pass only its path through `CommandLine`. Do not inline its commands into the `Win32_Process.Create` argument because nested `cmd.exe` parsing can silently alter environment assignments while still launching the application. Record the returned wrapper PID and discover its descendants for cleanup. Treat the log as startup diagnostics; the expected CDP target remains the readiness condition.
+7. Poll `http://127.0.0.1:<port>/json/version` and `/json/list` until the launched process exposes the expected target or a bounded timeout expires. Once the application log reports launch, allow only a short grace period before diagnosing an absent endpoint. Inspect the owned WebView2 process command line for the configured `--remote-debugging-port` and a `--user-data-dir` under the owned temporary directory. If either is missing, stop the owned process tree and correct the launcher instead of waiting through the full timeout; continue polling only when both settings reached WebView2.
 8. Load `playwright-cli`, attach a named session, list targets, and select the application target by URL or title:
 
    ```powershell
