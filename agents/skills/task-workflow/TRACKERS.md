@@ -8,6 +8,16 @@ Resolve tracker authority before reading or mutating issues. When active project
 
 Use `gh` for all GitHub operations. Resolve the repository from a verified remote or explicit URL; never infer it from a directory name. Confirm authentication and visibility before publication. Resolve a numeric source as an issue rather than a PR.
 
+### Automated local runs
+
+An automated run may fetch repository and tracker state throughout execution but makes no GitHub mutation until the human selects the final publication operation. The sole exception is normal completion of one named external-evidence task after its evidence is accepted and the exact closure is explicitly authorised; this leaves automation refs and repository state untouched. Open issues, assignments, and project status therefore do not represent local worker ownership. The primary owns local coordination through the private run ref, deterministic branches and worktrees, and verified Git ancestry. Subagents never write tracker or project-memory state.
+
+Inside the run, treat an accepted task as `locally integrated` only when its reviewed commits are reachable from the private run ref's current integration head and its required local checks pass. This state may satisfy blocker edges for later local work even though the GitHub issue remains open. Re-fetch the complete graph between frontiers; a material issue-body, relationship, topology, or selected-artifact change blocks the affected subgraph for replanning.
+
+After aggregate verification, one explicit publication approval may push the exact integration head, create or update the single verified ready-for-review parent PR against the verified destination, add natural references to every task, and close tasks only after the remote integration branch contains their verified commits and all applicable required remote checks succeed. Perform those writes in that order. Pending or failed checks leave tasks open. Inventory partial success and never retry a successful write. The parent remains open until its result reaches the destination.
+
+If the human instead lands the integration branch only into a local destination, make no GitHub mutation and leave every remote issue open. A later completion operation verifies the remote result before closure.
+
 Before drafting, inspect `.github/ISSUE_TEMPLATE/`, issue forms, contribution documentation, PR templates, and representative maintained issues. Follow their natural structure. When no useful convention exists, use a short problem/outcome description and only the acceptance detail needed to remove ambiguity. Do not add workflow manifests or mandatory coordination headings to issue bodies. Public issue comments use natural issue and branch references and omit commit SHAs.
 
 Use native parent and dependency relationships when they reflect the approved disposition:

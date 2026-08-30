@@ -4,6 +4,8 @@
 
 Resolve whether the user is requesting an explicit integration-branch update, integration-parent review or completion, linear-stack review or completion, evidence-only parent completion, or umbrella completion. Load the issue, approved delivery topology, durable coordination source, complete child hierarchy and dependency graph, every candidate PR, repository policy, relevant project memory, and destination state.
 
+Inspect `refs/opencode/task-workflow/<parent-id>/active` and `ready` for an integration parent. An active ref routes to `resume automated`; a ready ref routes to automated publication, local landing, aggregate revalidation, or `complete automated` after the result reaches the destination. Do not run the manual integration branch against automation-owned local state.
+
 For an integration-branch parent, verify every required task has merged code or repository-backed evidence on the integration branch, or verified external evidence, plus a complete tracker state. A closed task without the applicable merge or evidence, wrong-base or closed-unmerged PR, reopened blocker, or unfinished task makes the parent unready.
 
 For a linear-stack parent before merge, apply [STACKS.md](STACKS.md) and verify every task layer is stack-reviewed in the approved order, with a focused open PR in the same GitHub stack and a green, mergeable complete downstack. Stack tasks remain open before aggregate review because the authorised stack merge is their destination merge.

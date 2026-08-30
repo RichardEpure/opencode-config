@@ -118,10 +118,10 @@ initialize_memory_path
 
 managed_link "$config_target/opencode.json" "$root/opencode/opencode.json"
 managed_link "$config_target/AGENTS.md" "$root/opencode/AGENTS.md"
+managed_link "$config_target/agents" "$root/opencode/agents"
 managed_link "$config_target/plugins" "$root/opencode/plugins"
 
 remove_or_backup "$config_target/opencode.jsonc"
-remove_or_backup "$config_target/agents"
 managed_link "$agents_target" "$root/agents"
 
 printf '%s' "$root" > "$config_target/.opencode-config-managed"

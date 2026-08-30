@@ -1,6 +1,6 @@
 # Linear GitHub Stacks
 
-Use this workflow only when decomposition approved `linear-stack` delivery for the integration parent. A stack is a strict bottom-to-top task chain rooted directly at the destination. It replaces the integration branch and parent PR; it does not relax task review, aggregate parent review, tracker verification, or merge authority.
+Use this workflow only when decomposition approved `linear-stack` delivery for the integration parent. A stack is a strict bottom-to-top task chain rooted directly at the destination. It replaces the integration branch and parent PR; it does not relax task review, aggregate parent review, tracker verification, or merge authority. The automated aggregate-only branch never simulates a local stack: an existing linear-stack parent must be explicitly replanned to integration-branch delivery before automation, and a parent with published stack PRs stops for a separate conversion plan.
 
 GitHub's stack object and ordered pull requests are operationally authoritative after publication. Local `.git/gh-stack` state is workspace state, not durable coordination. The official command reference at <https://github.github.com/gh-stack/reference/cli/> and the installed command's `--help` define current flags and side effects.
 
