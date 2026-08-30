@@ -21,10 +21,10 @@ Check `<repository-name>` first. If it belongs to another identity, check or pro
 
 When a valid active registration matches by identity remote, use this dedicated shared-clone branch instead of continuing setup:
 
-1. Preview only the current repository path and resolved Git common directory to be added. Do not reselect history or tracker settings, import records, or initialize files.
+1. Preview only the registration mutation: the current repository path and resolved Git common directory to be added. Do not reselect history or tracker settings, import records, initialize files, or survey orientation records. A previously requested post-registration orientation refresh may be noted without previewing its content.
 2. After approval, acquire the existing project's lock for `Project.md`, re-read its identity, and stop if the remote or metadata changed incompatibly.
 3. Add the normalized path and common directory without removing prior registrations, verify `Project.md`, attempt routine history under the lock, then release it.
-4. Re-read `Index.md` and add its Active row only if missing. Report the shared memory path and stop; do not run the remaining initialization sections.
+4. Re-read `Index.md` and add its Active row only if missing. Run a separately requested `refresh-understanding` operation after releasing the registration lock, then report the shared memory path and stop; do not run the remaining initialization sections.
 
 ## 3. Route existing material
 
@@ -33,6 +33,8 @@ Inspect repository instructions and existing documentation conventions. Maintain
 Identify prior AI-continuity files such as `CONTEXT.md`, private ADR collections, research, plans, or local issue records. Present migration candidates and ask which to import. Imported content becomes self-contained external memory, preserves useful evidence, omits secrets and cheap repository facts, and leaves source files untouched. Report selected legacy files that are safe for the user to delete; never delete them during setup.
 
 When no repository documentation convention exists, create no repository docs.
+
+Codebase orientation is lazy and follows the project-memory [codebase-understanding contract](../project-memory/CODEBASE-UNDERSTANDING.md). Do not survey or generate it during ordinary setup. When the user explicitly requests setup and orientation together, note the orientation refresh as a separate post-activation operation without surveying its content during setup.
 
 ## 4. Choose optional features
 
@@ -45,7 +47,7 @@ Ask whether issue tracking should be enabled. If disabled, omit `tracker` and do
 
 ## 5. Preview
 
-Show project identity, destination, root, selected history provider, optional tracker mode, initial files, migrations, and unresolved ambiguities. Proceed only after explicit confirmation.
+Show project identity, destination, root, selected history provider, optional tracker mode, initial files, migrations, whether a separately requested post-activation orientation refresh will follow, and unresolved ambiguities. Proceed only after explicit confirmation.
 
 ## 6. Create and activate
 
@@ -56,6 +58,8 @@ Show project identity, destination, root, selected history provider, optional tr
 5. For Git history, initialize the immediate project-memory repository, exclude `/.history/`, and attempt `memory: initialize` while retaining the lock. Warn and continue if it fails. OneDrive requires no action.
 6. Release the lock. Re-read `Index.md`, then add or reconcile one Active row without overwriting a competing change.
 
+After successful activation and lock release, run a separately requested orientation operation through `refresh-understanding`. It uses its own stable read and project lock; it is never part of the atomic setup write.
+
 If setup fails before any memory write, release the lock. If it fails after a partial write, leave the lock and report affected paths for explicit recovery. A directory without a valid active `Project.md` never activates.
 
-Finish with the active path, imported records, optional tracker, history provider, legacy deletion candidates, and unresolved questions.
+Finish with the active path, imported records, optional tracker, history provider, any orientation outcome, legacy deletion candidates, and unresolved questions.

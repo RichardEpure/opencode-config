@@ -14,8 +14,9 @@ Keep all access under the root and do not follow a filesystem link outside it. I
 1. Check the likely project directory and owner-namespaced collision fallback using the format's identity rules. Require complete valid version 2 metadata and stop silently when no active candidate matches; version 1 requires explicit `repair-memory`.
 2. Check project lock status through [CONCURRENCY.md](CONCURRENCY.md).
 3. Read `Project.md` and `State.md` completely.
-4. Follow only relevant links into questions, glossary, decisions, work, issues, research, and explanations.
-5. Continue reading relevant repository instructions and documentation. Surface material contradictions before relying on memory.
+4. Read `Orientation.md` when the task requires architectural context or may affect an existing codebase-understanding record.
+5. Follow only relevant links into questions, glossary, decisions, work, issues, research, and explanations.
+6. Continue reading relevant repository instructions and documentation. Surface material contradictions before relying on memory.
 
 Do not load other projects' content after checking the likely candidate metadata.
 
@@ -30,6 +31,12 @@ Follow the [artifact-routing contract](ARTIFACT-ROUTING.md). When sources disagr
 5. Plans, research, explanations, and issue drafts are informative unless another rule makes them canonical.
 
 Report contradictions instead of silently choosing a source.
+
+## Codebase understanding
+
+Follow the [codebase-understanding contract](CODEBASE-UNDERSTANDING.md) when `Orientation.md` or one of its typed explanation records is relevant. A request to map, relearn, present, or comprehensively refresh the codebase uses the `refresh-understanding` skill. Do not create broad orientation material incidentally.
+
+During ordinary work, reconcile the existing orientation layer only when the implemented outcome changes module responsibility, interface, invariants, dependency direction, entry points, lifecycle, data ownership, a critical flow, deployment topology, or orientation links. This includes creating any newly warranted typed record established by current work, but never bootstrapping an absent layer incidentally. Use evidence already gathered during the task, preserve unaffected records byte-for-byte, and mark an uncertain affected record `needs-review` rather than launching a broad survey.
 
 ## Reconcile
 

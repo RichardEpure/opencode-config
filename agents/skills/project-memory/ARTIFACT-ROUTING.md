@@ -18,6 +18,8 @@ Ordinary requested repository work maintains existing documentation when the imp
 
 When a repository ADR or other maintained document covers an external-memory decision, keep a short external decision record that links to it and stores only supplementary private or AI-specific context. Do not maintain two complete writable copies.
 
+Private human-oriented codebase understanding may summarize implemented relationships when reconstructing them from source is cognitively expensive. It remains a source-anchored orientation cache: maintained repository architecture documentation governs what it documents, and external memory links to or supplements that material instead of copying it. Cheap inventories and generated restatements of source stay out of both destinations.
+
 ## Agent ownership
 
 The primary agent chooses the destination and performs canonical writes. Subagents return sourced findings and proposed content. Repository deliverables remain in the repository; AI continuity remains external when memory is active.

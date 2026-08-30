@@ -1,6 +1,6 @@
 # Memory Format
 
-Create only records with durable value. Use standard Markdown links and YAML frontmatter for machine-read metadata.
+Create only records with durable value. Use standard Markdown links and YAML frontmatter for machine-read metadata. Codebase-understanding records may use fenced Mermaid with a textual fallback as defined by their shared contract.
 
 ## Layout
 
@@ -10,6 +10,7 @@ Create only records with durable value. Use standard Markdown links and YAML fro
   <repository-name>/
     Project.md
     State.md
+    Orientation.md
     Open Questions.md
     Glossary.md
     Decisions/
@@ -32,7 +33,7 @@ Create only records with durable value. Use standard Markdown links and YAML fro
       lock
 ```
 
-`Project.md` and `State.md` are created by `setup-memory`. Everything else is lazy. `Issues/` exists only when `Project.md` configures a tracker.
+`Project.md` and `State.md` are created by `setup-memory`. Everything else, including `Orientation.md`, is lazy. `Issues/` exists only when `Project.md` configures a tracker.
 
 `.history/lock` is operational metadata governed by [CONCURRENCY.md](CONCURRENCY.md). It is excluded from Git history and is never linked or treated as project knowledge. A Git history provider also creates a `.git/` directory in the immediate project-memory directory.
 
@@ -105,6 +106,12 @@ Keep root state to one screen. It is a router containing:
 
 Rewrite stale entries. Do not append a progress diary or duplicate workstream plans.
 
+## Codebase understanding
+
+`Orientation.md` is the optional human entry point to implemented codebase structure. Typed records under `Explanations/` cover major modules, critical flows, genuine lifecycles, logical data ownership, and deployment topology. Follow the shared [codebase-understanding contract](CODEBASE-UNDERSTANDING.md) for metadata, naming, source anchors, inline Mermaid, freshness, manual-edit preservation, and delta reconciliation.
+
+Keep this material selective. It stores expensive-to-reconstruct relationships and change guidance, not generated file trees, function catalogues, physical schemas, or a duplicate of maintained repository documentation.
+
 ## Questions and glossary
 
 Create `Open Questions.md` only for unresolved project-wide choices or evidence gaps. Workstream-specific questions remain with their workstream. Before removing a resolved question, route a durable answer to the relevant decision, research, explanation, charter, or brief.
@@ -136,11 +143,11 @@ When work completes, route generally useful decisions, research, and explanation
 
 Research records an expensive-to-recover question, conclusions, primary evidence, date or source version, uncertainty, and a recheck condition when relevant. Raw browsing notes and cheap repository facts do not belong.
 
-Explanations capture durable non-obvious understanding with repository or source anchors and the condition that would invalidate it. Material intended for repository users follows the shared artifact-routing contract instead.
+Explanations capture durable non-obvious understanding with repository or source anchors and the condition that would invalidate it. Codebase-understanding records use the typed forms defined by their shared contract. Material intended for repository users follows the shared artifact-routing contract instead.
 
 ## Naming and links
 
 - Use canonical filenames exactly as shown.
 - Use kebab-case for workstreams and collection entries.
 - Keep numbered IDs for decisions and local issues; other collections use descriptive names.
-- Use relative Markdown links, not Obsidian syntax or plugin features.
+- Use relative Markdown links, not Obsidian syntax. Fenced Mermaid in codebase-understanding records is the only renderer extension and always has a textual fallback.
