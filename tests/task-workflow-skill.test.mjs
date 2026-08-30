@@ -67,6 +67,30 @@ test("automation subagents enforce their ownership boundaries", async () => {
   assert.match(reviewer, /Do not edit files/)
 })
 
+test("automation children use primary-supplied project-memory snapshots", async () => {
+  const instructions = await read("opencode/AGENTS.md")
+  const contract = await read("agents/skills/task-workflow/CONTRACT.md")
+  const automate = await read("agents/skills/task-workflow/AUTOMATE.md")
+
+  assert.match(instructions, /Automated task-workflow child agents/)
+  assert.match(instructions, /primary performs project-memory activation, lock-aware reads, and skill loading/)
+  assert.match(contract, /Supply relevant external material as stable content/)
+  assert.match(automate, /Supply the content itself rather than an external path/)
+  assert.match(automate, /Inline relevant external source content/)
+
+  for (const agent of [
+    "task-worker",
+    "task-reviewer",
+    "godot-task-worker",
+    "pixel-art-task-worker",
+  ]) {
+    const contents = await read(`opencode/agents/${agent}.md`)
+    assert.match(contents, /has performed any project-memory activation, lock-aware\s+reads, and\s+skill loading/i)
+    assert.match(contents, /external project memory or installed\s+skills directly/)
+    assert.match(contents, /block/i)
+  }
+})
+
 test("OpenCode prevents Task-tool dispatch of directory-scoped automation agents", async () => {
   const windows = JSON.parse(await read("opencode/windows.jsonc"))
   const portable = JSON.parse(await read("opencode/opencode.json"))

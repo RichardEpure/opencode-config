@@ -31,7 +31,7 @@ Partition the complete ready frontier only by actual incompatibility: overlappin
 Before each code or repository-evidence dispatch, create or verify `task/<task-id>-<slug>` and its deterministic sibling worktree from the same pinned frontier integration head. The primary verifies the exact branch, HEAD, clean state, and absence of another Git operation immediately before dispatch. Start an isolated child OpenCode session rooted at that worktree with `opencode run --dir <worktree> --agent task-worker`; do not use a Task-tool child that inherits the primary workspace. Use `godot-task-worker` or `pixel-art-task-worker` instead when its singleton tool can isolate the same worktree, and serialize that tool. Give the worker:
 
 1. Task and parent contracts plus completed blocker outcomes.
-2. Repository instructions and relevant approved decisions.
+2. Repository instructions and relevant approved decisions, including any relevant project-memory material obtained through a lock-aware stable read. Supply the content itself rather than an external path.
 3. Exact worktree, branch, pinned base, and owned mutation scope.
 4. The behavior and checks the primary will verify after the worker returns.
 5. A requirement to leave changes uncommitted and return the structured report defined by that agent.
@@ -42,7 +42,7 @@ Completion criterion: every task in the compatible frontier has one isolated wor
 
 ## 3. Review and repair each result
 
-For every implementation candidate, the primary pins its worktree, base revision, and complete uncommitted diff, then runs focused and repository-required task checks in that worktree. A failed check returns its exact diagnostics to the worker as a repair round. After checks pass, launch two child sessions in parallel with `opencode run --dir <worktree> --agent task-reviewer`; do not dispatch them through the Task tool. Include the complete pinned diff, changed-file contents needed for context, contracts, standards sources, and base revision in each prompt:
+For every implementation candidate, the primary pins its worktree, base revision, and complete uncommitted diff, then runs focused and repository-required task checks in that worktree. A failed check returns its exact diagnostics to the worker as a repair round. After checks pass, launch two child sessions in parallel with `opencode run --dir <worktree> --agent task-reviewer`; do not dispatch them through the Task tool. Include the complete pinned diff, changed-file contents needed for context, contracts, standards sources, and base revision in each prompt. Inline relevant external source content rather than giving reviewers unreadable paths:
 
 - **Spec:** find missing, incorrect, or unrequested behavior against the task and parent contracts.
 - **Standards:** find correctness, maintainability, security, and documented repository-standard violations.

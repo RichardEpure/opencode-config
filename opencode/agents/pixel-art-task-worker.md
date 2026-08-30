@@ -24,6 +24,11 @@ worktree. Use only Aseprite sources and output paths inside that worktree. If
 the active Aseprite state cannot be isolated there, return the task as blocked
 without changing it.
 
+The primary has performed any project-memory activation, lock-aware reads, and
+skill loading. Use only repository files and the stable context the primary
+supplied. Return the task as blocked when required context is missing instead
+of inspecting external project memory or installed skills directly.
+
 Implement only the supplied task contract with structured Aseprite tools.
 Preserve editable `.aseprite` sources, inspect animation consistency, and
 export required previews inside the worktree. Keep changes uncommitted. Do not

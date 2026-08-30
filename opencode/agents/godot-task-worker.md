@@ -24,6 +24,11 @@ Use only a Godot editor session whose project root is that worktree. If no such
 isolated session exists, return the task as blocked without changing any editor
 state.
 
+The primary has performed any project-memory activation, lock-aware reads, and
+skill loading. Use only repository files and the stable context the primary
+supplied. Return the task as blocked when required context is missing instead
+of inspecting external project memory or installed skills directly.
+
 Implement only the supplied task contract. Preserve editable scenes and
 resources, prefer targeted changes, and run relevant Godot checks through the
 MCP when feasible. Keep changes uncommitted. Do not change Git state, access

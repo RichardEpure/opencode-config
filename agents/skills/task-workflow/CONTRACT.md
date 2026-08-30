@@ -38,7 +38,7 @@ A task is fresh-session ready when a new agent can recover its complete contract
 
 Load exceptional sources linked naturally from the task. Avoid unrelated siblings and old discussion unless a contradiction requires them.
 
-For an automated worker, the primary supplies the task body, parent contract, relevant blocker outcomes, repository instructions, exact workspace and base revision, owned mutation scope, and required verification. Launch each worker as a child OpenCode session rooted at its exact worktree; static Task-tool permissions cannot safely distinguish dynamic sibling worktrees. Workers do not discover or mutate tracker, project-memory, branch-topology, or publication state. Reviewer subagents receive the same fixed contract and diff boundary but remain independent of the worker.
+For an automated worker, the primary performs project-memory activation and lock-aware reads, then supplies the task body, parent contract, relevant blocker outcomes, repository instructions, approved decisions, exact workspace and base revision, owned mutation scope, and required verification. Supply relevant external material as stable content, never only as a path the worker cannot read. Launch each worker as a child OpenCode session rooted at its exact worktree; static Task-tool permissions cannot safely distinguish dynamic sibling worktrees. Workers use that snapshot and repository files rather than discovering or mutating tracker, project-memory, branch-topology, or publication state. Reviewer subagents receive the same fixed contract and diff boundary but remain independent of the worker.
 
 ## Independence
 
