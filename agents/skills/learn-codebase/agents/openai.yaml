@@ -1,0 +1,5 @@
+interface:
+  display_name: "Learn Codebase"
+  short_description: "Learn a repository through verified teach-backs"
+policy:
+  allow_implicit_invocation: false
