@@ -1,45 +1,11 @@
-import { readFile, realpath, stat } from "node:fs/promises"
+import { realpath, stat } from "node:fs/promises"
 import { homedir } from "node:os"
 import path from "node:path"
 
-const REFERENCE_DESCRIPTION =
-  "Opt-in external project memory. Use only when the current project has matching Project.md metadata."
-
-function configDirectory() {
-  const base = process.env.XDG_CONFIG_HOME || path.join(homedir(), ".config")
-  return path.resolve(base, "opencode")
-}
-
-function comparable(value) {
-  const normalized = path.normalize(value)
-  return process.platform === "win32" ? normalized.toLowerCase() : normalized
-}
-
-function samePath(left, right) {
-  return comparable(left) === comparable(right)
-}
-
-function xml(value) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;")
-}
-
-function referencePrompt(root) {
-  return [
-    "Project references provide additional directories that can be accessed when relevant.",
-    "<available_references>",
-    "  <reference>",
-    "    <name>project-memory</name>",
-    `    <path>${xml(root)}</path>`,
-    `    <description>${xml(REFERENCE_DESCRIPTION)}</description>`,
-    "  </reference>",
-    "</available_references>",
-  ].join("\n")
-}
+import {
+  configuredProjectMemoryRoot,
+  projectMemoryReferencePrompt,
+} from "../../shared/project-memory.mjs"
 
 async function installedSkillsRoots(skillsDirectory) {
   if (!path.isAbsolute(skillsDirectory)) return []
@@ -57,32 +23,6 @@ async function installedSkillsRoots(skillsDirectory) {
     return [...new Set([deployed, canonical].map((value) => value.replaceAll(path.sep, "/")))]
   } catch {
     return []
-  }
-}
-
-async function configuredMemoryRoot() {
-  const config = configDirectory()
-  let configured
-
-  try {
-    configured = await readFile(path.join(config, "project-memory-root"), "utf8")
-  } catch {
-    return undefined
-  }
-
-  if (!configured || configured !== configured.trim() || !path.isAbsolute(configured)) {
-    return undefined
-  }
-
-  try {
-    const canonical = await realpath(configured)
-    const metadata = await stat(canonical)
-    if (!metadata.isDirectory() || !samePath(configured, canonical)) {
-      return undefined
-    }
-    return canonical.replaceAll(path.sep, "/")
-  } catch {
-    return undefined
   }
 }
 
@@ -110,7 +50,7 @@ function permissionPatterns(root, worktree) {
 }
 
 export const ProjectMemoryAdapter = async ({ worktree } = {}) => {
-  const root = await configuredMemoryRoot()
+  const root = await configuredProjectMemoryRoot()
   if (!root) return {}
   const memoryPatterns = permissionPatterns(root, worktree)
   const skillsDirectory = path.join(homedir(), ".agents", "skills")
@@ -134,7 +74,7 @@ export const ProjectMemoryAdapter = async ({ worktree } = {}) => {
       }
     },
     "experimental.chat.system.transform": async (_input, output) => {
-      output.system.push(referencePrompt(root))
+      output.system.push(projectMemoryReferencePrompt(root))
     },
   }
 }

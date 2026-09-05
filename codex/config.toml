@@ -1,0 +1,27 @@
+# Portable Codex integrations installed under $CODEX_HOME (normally ~/.codex).
+
+[sandbox_workspace_write]
+writable_roots = []
+
+# MCP servers are available to the parent and its subagents. Startup is optional;
+# unavailable servers may report connection warnings. Set machine-local Aseprite
+# paths in the process environment rather than committing them:
+#   ASEPRITE_MCP_ROOT=/absolute/path/to/aseprite-mcp
+#   ASEPRITE_PATH=/absolute/path/to/aseprite
+[mcp_servers.aseprite]
+command = "node"
+args = [
+  "-e",
+  "const {spawn}=require('node:child_process'),{isAbsolute}=require('node:path');const cwd=process.env.ASEPRITE_MCP_ROOT,exe=process.env.ASEPRITE_PATH;if(!cwd||!isAbsolute(cwd)||!exe||!isAbsolute(exe)){console.error('ASEPRITE_MCP_ROOT and ASEPRITE_PATH must be absolute');process.exit(2)}const child=spawn('uv',['run','--with','python-dotenv','-m','aseprite_mcp'],{cwd,env:process.env,stdio:'inherit'});for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>child.kill(signal));child.on('error',error=>{console.error(error.message);process.exit(1)});child.on('exit',(code,signal)=>process.exit(code??(signal?1:0)))"
+]
+env_vars = ["ASEPRITE_MCP_ROOT", "ASEPRITE_PATH"]
+startup_timeout_sec = 20
+tool_timeout_sec = 60
+
+[mcp_servers.aseprite.tools.run_lua_script]
+approval_mode = "prompt"
+
+[mcp_servers."godot-ai"]
+url = "http://127.0.0.1:8000/mcp"
+startup_timeout_sec = 20
+tool_timeout_sec = 60

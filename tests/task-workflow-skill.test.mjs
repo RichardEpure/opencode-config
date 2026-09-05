@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { access, readFile } from "node:fs/promises"
+import { access, readFile, readdir } from "node:fs/promises"
 import path from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
@@ -11,17 +11,13 @@ async function read(relativePath) {
   return readFile(path.join(root, relativePath), "utf8")
 }
 
-test("task-workflow routes automated runs to a complete branch", async () => {
+test("task-workflow routes decomposition, execution, and integration", async () => {
   const router = await read("agents/skills/task-workflow/SKILL.md")
-  const automate = await read("agents/skills/task-workflow/AUTOMATE.md")
-
-  assert.match(router, /\*\*Automate:\*\*.*\[AUTOMATE\.md\]\(AUTOMATE\.md\)/)
-  assert.match(router, /automate every task under one parent/)
-
-  const steps = automate.match(/^## \d+\./gm) ?? []
-  const criteria = automate.match(/^Completion criterion:/gm) ?? []
-  assert.equal(steps.length, 6)
-  assert.equal(criteria.length, steps.length)
+  assert.match(router, /\*\*Decompose:\*\*.*\[DECOMPOSE\.md\]\(DECOMPOSE\.md\)/)
+  assert.match(router, /\*\*Execute:\*\*.*\[EXECUTE\.md\]\(EXECUTE\.md\)/)
+  assert.match(router, /\*\*Integrate:\*\*.*\[INTEGRATE\.md\]\(INTEGRATE\.md\)/)
+  assert.match(router, /\[STACKS\.md\]\(STACKS\.md\)/)
+  assert.match(router, /\[TRACKERS\.md\]\(TRACKERS\.md\)/)
 })
 
 test("all local task-workflow Markdown links resolve", async () => {
@@ -30,14 +26,15 @@ test("all local task-workflow Markdown links resolve", async () => {
     "CONTRACT.md",
     "DECOMPOSE.md",
     "EXECUTE.md",
-    "AUTOMATE.md",
     "INTEGRATE.md",
     "STACKS.md",
     "TRACKERS.md",
   ]
 
+  assert.deepEqual((await readdir(workflow)).filter((file) => file.endsWith(".md")).sort(), files.sort())
   for (const file of files) {
     const contents = await readFile(path.join(workflow, file), "utf8")
+    assert.doesNotMatch(contents, /AUTOMATE\.md|refs\/(?:agent-harness|opencode)\/task-workflow\/|(?:resume|complete|abandon|publish|land) automated/)
     const links = contents.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)
     for (const [, target] of links) {
       if (/^(?:https?:|#)/.test(target)) continue
@@ -48,86 +45,52 @@ test("all local task-workflow Markdown links resolve", async () => {
   }
 })
 
-test("automation subagents enforce their ownership boundaries", async () => {
-  const worker = await read("opencode/agents/task-worker.md")
-  const reviewer = await read("opencode/agents/task-reviewer.md")
-
-  assert.match(worker, /^mode: all$/m)
-  assert.match(worker, /^  "\*": deny$/m)
-  assert.match(worker, /^  task: deny$/m)
-  assert.match(worker, /^  bash: deny$/m)
-  assert.match(worker, /^  edit: allow$/m)
-  assert.match(worker, /^  external_directory: deny$/m)
-
-  assert.match(reviewer, /^mode: all$/m)
-  assert.match(reviewer, /^  "\*": deny$/m)
-  assert.match(reviewer, /^  edit: deny$/m)
-  assert.match(reviewer, /^  bash: deny$/m)
-  assert.match(reviewer, /^  external_directory: deny$/m)
-  assert.match(reviewer, /Do not edit files/)
-})
-
-test("automation children use primary-supplied project-memory snapshots", async () => {
-  const instructions = await read("opencode/AGENTS.md")
+test("manual tasks retain workspace, review, and publication gates", async () => {
   const contract = await read("agents/skills/task-workflow/CONTRACT.md")
-  const automate = await read("agents/skills/task-workflow/AUTOMATE.md")
+  const execute = await read("agents/skills/task-workflow/EXECUTE.md")
+  const integrate = await read("agents/skills/task-workflow/INTEGRATE.md")
 
-  assert.match(instructions, /Automated task-workflow child agents/)
-  assert.match(instructions, /primary performs project-memory activation, lock-aware reads, and skill loading/)
-  assert.match(contract, /Supply relevant external material as stable content/)
-  assert.match(automate, /Supply the content itself rather than an external path/)
-  assert.match(automate, /Inline relevant external source content/)
-
-  for (const agent of [
-    "task-worker",
-    "task-reviewer",
-    "godot-task-worker",
-    "pixel-art-task-worker",
-  ]) {
-    const contents = await read(`opencode/agents/${agent}.md`)
-    assert.match(contents, /has performed any project-memory activation, lock-aware\s+reads, and\s+skill loading/i)
-    assert.match(contents, /external project memory or installed\s+skills directly/)
-    assert.match(contents, /block/i)
-  }
+  assert.match(contract, /Use the current repository checkout as the default workspace/)
+  assert.match(contract, /Create a new worktree only after the user explicitly requests parallel implementation/)
+  assert.match(contract, /Task execution never updates the shared integration branch/)
+  assert.match(contract, /Independent reviewers receive the task and parent contracts/)
+  assert.match(contract, /do not mutate repository, tracker, or project-memory state/)
+  assert.match(execute, /ask in a separate turn whether to reuse the displayed artefacts/)
+  assert.match(execute, /`Approve commit -> push -> PR`/)
+  assert.match(execute, /`Stop here and manually review`/)
+  assert.match(execute, /transition dependants/)
+  assert.match(integrate, /Run parent acceptance checks, the required full test suite, and code review/)
+  assert.match(integrate, /Human merge remains the default/)
 })
 
-test("OpenCode prevents Task-tool dispatch of directory-scoped automation agents", async () => {
+test("OpenCode retains only specialist roles and plan/build routing", async () => {
   const windows = JSON.parse(await read("opencode/windows.jsonc"))
   const portable = JSON.parse(await read("opencode/opencode.json"))
+  assert.equal(windows.mcp.aseprite.cwd, "{file:../agent-harness/aseprite-mcp-root}")
+  assert.equal(windows.mcp.aseprite.environment.ASEPRITE_PATH, "{file:../agent-harness/aseprite-executable}")
+  const roleFiles = (await readdir(path.join(root, "opencode", "agents"))).sort()
+  assert.deepEqual(roleFiles, ["godot-inspect.md", "godot.md", "pixel-art-inspect.md", "pixel-art.md"])
 
   for (const config of [windows, portable]) {
-    const buildTasks = config.agent.build.permission.task
-    const planTasks = config.agent.plan.permission.task
-    for (const agent of [
-      "task-worker",
-      "task-reviewer",
-      "godot-task-worker",
-      "pixel-art-task-worker",
-    ]) {
-      assert.equal(buildTasks[agent], "deny")
-      assert.equal(planTasks[agent], "deny")
-    }
-    assert.equal(planTasks.godot, "deny")
-    assert.equal(planTasks["pixel-art"], "deny")
+    assert.deepEqual(config.agent.build.permission.task, {
+      "godot-inspect": "deny",
+      "pixel-art-inspect": "deny",
+      godot: "allow",
+      "pixel-art": "allow",
+    })
+    assert.deepEqual(config.agent.plan.permission.task, {
+      godot: "deny",
+      "pixel-art": "deny",
+      "godot-inspect": "allow",
+      "pixel-art-inspect": "allow",
+    })
   }
 })
 
-test("specialized automation workers keep Git and other worktrees unavailable", async () => {
-  for (const agent of ["godot-task-worker", "pixel-art-task-worker"]) {
-    const contents = await read(`opencode/agents/${agent}.md`)
-    assert.match(contents, /^mode: all$/m)
-    assert.match(contents, /^  "\*": deny$/m)
-    assert.match(contents, /^  task: deny$/m)
-    assert.match(contents, /^  bash: deny$/m)
-    assert.match(contents, /^  external_directory: deny$/m)
-    assert.match(contents, /Keep changes uncommitted/)
+test("global instructions do not carry task-workflow dispatch rules", async () => {
+  for (const host of ["opencode", "codex"]) {
+    const instructions = await read(`${host}/AGENTS.md`)
+    assert.doesNotMatch(instructions, /task-workflow|task-worker|task-reviewer|Isolated Task Children/)
+    assert.match(instructions, /primary agents own canonical writes/)
   }
-})
-
-test("both setup scripts deploy custom subagents", async () => {
-  const windowsSetup = await read("setup.ps1")
-  const linuxSetup = await read("setup.sh")
-
-  assert.match(windowsSetup, /New-ManagedLink \(Join-Path \$ConfigTarget "agents"\)/)
-  assert.match(linuxSetup, /managed_link "\$config_target\/agents" "\$root\/opencode\/agents"/)
 })

@@ -13,11 +13,11 @@ import {
 } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
-import { pathToFileURL } from "node:url"
 import { promisify } from "node:util"
 
 const execFile = promisify(execFileCallback)
 const markerName = ".learn-codebase-workspace.json"
+const temporaryNamespace = "agent-harness"
 
 function samePath(left, right) {
   const normalize = (value) =>
@@ -140,13 +140,13 @@ export async function resolveLearningWorkspace(
     .digest("hex")
   const realTemporaryRoot = await realpath(temporaryRoot)
 
-  const opencodeRoot = await ensureOwnedDirectory(
-    path.join(realTemporaryRoot, "opencode"),
+  const namespaceRoot = await ensureOwnedDirectory(
+    path.join(realTemporaryRoot, temporaryNamespace),
     realTemporaryRoot,
   )
   const learningRoot = await ensureOwnedDirectory(
-    path.join(opencodeRoot, "learn-codebase"),
-    opencodeRoot,
+    path.join(namespaceRoot, "learn-codebase"),
+    namespaceRoot,
   )
   const workspace = await ensureOwnedDirectory(
     path.join(learningRoot, workspaceKey),
@@ -167,7 +167,8 @@ async function main() {
 
 if (
   process.argv[1] &&
-  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+  (await realpath(process.argv[1]).catch(() => null)) ===
+    (await realpath(new URL(import.meta.url)))
 ) {
   main().catch((error) => {
     console.error(error.message)

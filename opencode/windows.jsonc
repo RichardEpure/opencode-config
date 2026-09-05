@@ -39,7 +39,7 @@
   "mcp": {
     "aseprite": {
       "type": "local",
-      "cwd": "{file:aseprite-mcp-root}",
+      "cwd": "{file:../agent-harness/aseprite-mcp-root}",
       "command": [
         "uv",
         "run",
@@ -49,7 +49,7 @@
         "aseprite_mcp"
       ],
       "environment": {
-        "ASEPRITE_PATH": "{file:aseprite-executable}"
+        "ASEPRITE_PATH": "{file:../agent-harness/aseprite-executable}"
       },
       "enabled": true,
       "timeout": 20000
@@ -71,11 +71,7 @@
           "godot-inspect": "deny",
           "pixel-art-inspect": "deny",
           "godot": "allow",
-          "pixel-art": "allow",
-          "task-worker": "deny",
-          "task-reviewer": "deny",
-          "godot-task-worker": "deny",
-          "pixel-art-task-worker": "deny"
+          "pixel-art": "allow"
         }
       }
     },
@@ -85,11 +81,7 @@
           "godot": "deny",
           "pixel-art": "deny",
           "godot-inspect": "allow",
-          "pixel-art-inspect": "allow",
-          "task-worker": "deny",
-          "task-reviewer": "deny",
-          "godot-task-worker": "deny",
-          "pixel-art-task-worker": "deny"
+          "pixel-art-inspect": "allow"
         }
       }
     }

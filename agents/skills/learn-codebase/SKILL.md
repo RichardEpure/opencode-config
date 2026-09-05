@@ -15,7 +15,7 @@ Read the [learning workspace contract](LEARNING-FORMAT.md) and use its [workspac
 
 Classify an explicit `one-off` argument before invoking the workspace resolver. A one-off enters the branch below without creating or resolving course state. For a resumable course, first confirm the current agent can write outside the repository, then run `node <workspace-resolver> resolve <workspace-root>` to resolve and validate the canonical current worktree root and deterministic OS-temporary workspace. A resumable course requires write access to that temporary directory, not project memory.
 
-- When the current agent cannot write the temporary workspace, ask the user to switch to Build mode. Offer a confirmed one-off instead; never start or advance recorded progress from a read-only session.
+- When the current agent cannot write the temporary workspace, ask the user to switch to a writable implementation mode. Offer a confirmed one-off instead; never start or advance recorded progress from a read-only session.
 - An argument names a preferred area. Route a related area into the current frontier; make an unrelated area an explicit detour and return afterward. `one-off` selects non-persistent teaching.
 
 If `Course.md` exists, verify that its project root and workspace key match before resuming. Otherwise start a new course. If the OS removed an earlier workspace, this naturally starts over. Derive all lesson claims from current repository evidence; existing AI-maintained architecture summaries are not lesson evidence.

@@ -41,13 +41,13 @@ test("resumable courses use a writable temporary workspace", async () => {
   assert.match(skill, /resumable course requires write access to that temporary directory, not project memory/i)
   assert.match(skill, /Classify an explicit `one-off` argument before invoking the workspace resolver/i)
   assert.match(skill, /one-off enters the branch below without creating or resolving course state/i)
-  assert.match(skill, /ask the user to switch to Build mode/i)
+  assert.match(skill, /ask the user to switch to a writable implementation mode/i)
   assert.match(skill, /never start or advance recorded progress from a read-only session/i)
   assert.match(skill, /perform no course-workspace read, write, map, resume, or completion operation/i)
   assert.match(skill, /stop without claiming recorded mastery or automatically starting another lesson/i)
   assert.match(skill, /In a one-off, the topic is still gated or pass feedback has been given without recording mastery or a frontier/i)
   assert.match(format, /Use Node's `os\.tmpdir\(\)` as `<os-temp>`/i)
-  assert.match(format, /<os-temp>\/opencode\/learn-codebase\/<root-sha256>\//i)
+  assert.match(format, /<os-temp>\/agent-harness\/learn-codebase\/<root-sha256>\//i)
   assert.match(format, /calculates its full SHA-256 digest/i)
   assert.match(format, /Different Git worktrees intentionally receive different courses/i)
   assert.match(format, /Resume it while present/i)
@@ -69,7 +69,7 @@ test("the workspace resolver is deterministic and separates project roots", asyn
 
   assert.deepEqual(repeated, first)
   assert.match(first.workspaceKey, /^[a-f0-9]{64}$/)
-  assert.equal(first.workspace, path.join(temporaryRoot, "opencode", "learn-codebase", first.workspaceKey))
+  assert.equal(first.workspace, path.join(temporaryRoot, "agent-harness", "learn-codebase", first.workspaceKey))
   assert.notEqual(second.workspaceKey, first.workspaceKey)
 
   const marker = JSON.parse(
@@ -216,7 +216,7 @@ test("course activation is independent of project memory and concurrency", async
   assert.match(skill, /Without destination instructions, create nothing outside the temporary workspace/i)
   assert.match(skill, /If the user explicitly selects project memory, activate it/i)
   assert.match(instructions, /`learn-codebase` teaching is the exception/i)
-  assert.match(instructions, /do not activate project memory unless the user explicitly directs a promoted work item or issue there/i)
+  assert.match(instructions, /do not activate project memory unless\s+the user explicitly directs a promoted work item or issue there/i)
   assert.match(learningFormat, /independent of both the repository and project memory/i)
   assert.match(learningFormat, /Do not create or use locks/i)
   assert.match(learningFormat, /concurrent teaching sessions are outside this workflow's scope/i)

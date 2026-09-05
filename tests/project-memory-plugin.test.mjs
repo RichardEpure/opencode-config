@@ -5,12 +5,16 @@ import path from "node:path"
 import test from "node:test"
 
 import { ProjectMemoryAdapter } from "../opencode/plugins/project-memory.js"
+import {
+  projectMemoryReferencePrompt,
+  projectMemoryRootFile,
+} from "../shared/project-memory.mjs"
 
 async function fixture(t) {
   const directory = await mkdtemp(path.join(tmpdir(), "opencode-project-memory-"))
   const previous = process.env.XDG_CONFIG_HOME
   process.env.XDG_CONFIG_HOME = path.join(directory, "config")
-  await mkdir(path.join(process.env.XDG_CONFIG_HOME, "opencode"), { recursive: true })
+  await mkdir(path.dirname(projectMemoryRootFile()), { recursive: true })
   t.after(async () => {
     if (previous === undefined) delete process.env.XDG_CONFIG_HOME
     else process.env.XDG_CONFIG_HOME = previous
@@ -27,20 +31,32 @@ test("does not advertise memory without a configured root", async (t) => {
 
 test("does not advertise malformed roots", async (t) => {
   const directory = await fixture(t)
-  const config = path.join(process.env.XDG_CONFIG_HOME, "opencode")
-  const rootFile = path.join(config, "project-memory-root")
+  const rootFile = projectMemoryRootFile()
+  const canonicalRoot = path.join(directory, "canonical-memory")
+  const linkedRoot = path.join(directory, "linked-memory")
 
   await writeFile(rootFile, "{file:project-memory-root}")
   assert.deepEqual(await ProjectMemoryAdapter(), {})
 
   await writeFile(rootFile, `${directory}\n`)
   assert.deepEqual(await ProjectMemoryAdapter(), {})
+
+  await mkdir(canonicalRoot)
+  await symlink(canonicalRoot, linkedRoot, process.platform === "win32" ? "junction" : "dir")
+  await writeFile(rootFile, linkedRoot)
+  assert.deepEqual(await ProjectMemoryAdapter(), {})
+})
+
+test("shared reference prompt XML-escapes values", () => {
+  const prompt = projectMemoryReferencePrompt("/memory/&<root>\"")
+
+  assert.match(prompt, /<path>\/memory\/&amp;&lt;root&gt;&quot;<\/path>/)
 })
 
 test("advertises any selected canonical directory", async (t) => {
   const directory = await fixture(t)
-  const config = path.join(process.env.XDG_CONFIG_HOME, "opencode")
-  const rootFile = path.join(process.env.XDG_CONFIG_HOME, "opencode", "project-memory-root")
+  const config = path.dirname(projectMemoryRootFile())
+  const rootFile = projectMemoryRootFile()
   const configMemory = path.join(config, "memory")
   await mkdir(configMemory)
 
@@ -67,7 +83,7 @@ test("advertises a literal reference and injects scoped permissions", async (t) 
   await writeFile(path.join(cloneSkills, "project-memory", "SKILL.md"), "# Project Memory\n")
   await writeFile(path.join(cloneSkills, "setup-memory", "SKILL.md"), "# Setup Memory\n")
   await symlink(cloneSkills, deployedSkills, process.platform === "win32" ? "junction" : "dir")
-  await writeFile(path.join(process.env.XDG_CONFIG_HOME, "opencode", "project-memory-root"), root)
+  await writeFile(projectMemoryRootFile(), root)
 
   const previousHome = process.env.HOME
   const previousUserProfile = process.env.USERPROFILE
@@ -124,7 +140,7 @@ test("preserves a top-level permission default", async (t) => {
   const directory = await fixture(t)
   const root = path.join(directory, "memory")
   await mkdir(root)
-  await writeFile(path.join(process.env.XDG_CONFIG_HOME, "opencode", "project-memory-root"), root)
+  await writeFile(projectMemoryRootFile(), root)
 
   const hooks = await ProjectMemoryAdapter()
   const config = { permission: "deny" }

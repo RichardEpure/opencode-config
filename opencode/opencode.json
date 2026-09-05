@@ -7,11 +7,7 @@
           "godot-inspect": "deny",
           "pixel-art-inspect": "deny",
           "godot": "allow",
-          "pixel-art": "allow",
-          "task-worker": "deny",
-          "task-reviewer": "deny",
-          "godot-task-worker": "deny",
-          "pixel-art-task-worker": "deny"
+          "pixel-art": "allow"
         }
       }
     },
@@ -21,11 +17,7 @@
           "godot": "deny",
           "pixel-art": "deny",
           "godot-inspect": "allow",
-          "pixel-art-inspect": "allow",
-          "task-worker": "deny",
-          "task-reviewer": "deny",
-          "godot-task-worker": "deny",
-          "pixel-art-task-worker": "deny"
+          "pixel-art-inspect": "allow"
         }
       }
     }

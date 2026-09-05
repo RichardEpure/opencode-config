@@ -2,128 +2,166 @@
 
 set -euo pipefail
 
-root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-config_target="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+config_base="${XDG_CONFIG_HOME:-$HOME/.config}"
+opencode_target="$config_base/opencode"
+harness_target="$config_base/agent-harness"
+codex_target="${CODEX_HOME:-$HOME/.codex}"
 agents_target="$HOME/.agents"
-timestamp="$(date +%Y%m%d-%H%M%S)"
+target="both"
+project_memory_root=""
+
+fail() { printf '%s\n' "$*" >&2; exit 1; }
+usage() { printf '%s\n' 'Usage: ./setup.sh [--target both|opencode|codex] [--project-memory-root PATH]'; }
+
+parse_arguments() {
+    while [ "$#" -gt 0 ]; do
+        case "$1" in
+            --target|--project-memory-root)
+                [ "$#" -ge 2 ] && [ -n "$2" ] || fail "$1 requires a value."
+                if [ "$1" = --target ]; then target="$2"; else project_memory_root="$2"; fi
+                shift 2 ;;
+            --help|-h) usage; exit 0 ;;
+            *) usage >&2; fail "Unknown option: $1" ;;
+        esac
+    done
+    case "$target" in
+        both|opencode|codex) ;;
+        *) fail "Invalid target: $target (expected both, opencode, or codex)" ;;
+    esac
+}
 
 install_opencode_if_missing() {
     if command -v opencode >/dev/null 2>&1; then
         printf 'OpenCode is already installed.\n'
         return
     fi
-    if ! command -v curl >/dev/null 2>&1; then
-        printf 'OpenCode is not installed and curl is unavailable.\n' >&2
-        return 1
-    fi
-
-    printf 'OpenCode is not installed. Running the official installer...\n'
+    command -v curl >/dev/null 2>&1 || fail 'OpenCode is not installed and curl is unavailable.'
+    printf 'Installing OpenCode with the official installer...\n'
     curl -fsSL https://opencode.ai/install | bash
-    if [ ! -x "$HOME/.opencode/bin/opencode" ]; then
-        printf 'The OpenCode installer completed, but the expected binary was not created.\n' >&2
-        return 1
-    fi
+    [ -x "$HOME/.opencode/bin/opencode" ] || fail 'The OpenCode installer did not create the expected binary.'
 }
 
-move_to_backup() {
-    local path="$1"
-    local backup="${path}.pre-opencode-config-${timestamp}"
-    mv -- "$path" "$backup"
-    printf 'Backed up %s to %s\n' "$path" "$backup"
+install_codex_if_missing() {
+    if command -v codex >/dev/null 2>&1; then
+        printf 'Codex is already installed.\n'
+        return
+    fi
+    command -v curl >/dev/null 2>&1 || fail 'Codex is not installed and curl is unavailable.'
+    printf 'Installing Codex with the official standalone installer...\n'
+    curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh
+    local binary="${CODEX_INSTALL_DIR:-$HOME/.local/bin}/codex"
+    [ -x "$binary" ] && "$binary" --version >/dev/null || fail 'The installed Codex command failed verification.'
 }
 
-initialize_config_directory() {
-    local marker="$config_target/.opencode-config-managed"
-    if { [ -e "$config_target" ] || [ -L "$config_target" ]; } && [ ! -f "$marker" ]; then
-        if [ -L "$config_target" ]; then
-            rm -- "$config_target"
-        else
-            move_to_backup "$config_target"
-        fi
+canonical_memory_root() {
+    local value="$1" canonical
+    [[ "$value" == /* && "$value" != *[[:cntrl:]]* && "$value" != *[[:space:]] ]] || return 1
+    [ -d "$value" ] || return 1
+    canonical="$(cd -- "$value" && pwd -P)" || return 1
+    [ "$value" = "$canonical" ] || return 1
+    printf '%s\n' "$canonical"
+}
+
+resolve_memory_path() {
+    local sidecar="$harness_target/project-memory-root" value
+    if [ -n "$project_memory_root" ]; then
+        canonical_memory_root "$project_memory_root" || fail 'Project-memory root must be an existing absolute canonical path without symbolic links.'
+        return
     fi
-    mkdir -p -- "$config_target"
+    if [ -f "$sidecar" ] && [ ! -L "$sidecar" ]; then
+        value="$(cat -- "$sidecar"; printf x)"
+        value="${value%x}"
+        # Preserve exact bytes: trailing newlines and NULs are invalid at runtime.
+        if cmp -s -- "$sidecar" <(printf '%s' "$value") && canonical_memory_root "$value"; then return; fi
+    fi
+    while read -r -p 'Project-memory root directory: ' value; do
+        if canonical_memory_root "$value"; then return; fi
+        printf 'Directory must be an existing absolute canonical path without symbolic links.\n' >&2
+    done
+    return 1
 }
 
 managed_link() {
-    local path="$1"
-    local target="$2"
-    remove_or_backup "$path"
-    mkdir -p -- "$(dirname -- "$path")"
-    ln -s -- "$target" "$path"
+    # No trailing slash: unlink the owned entry, never its symlink target.
+    rm -rf -- "$1"
+    ln -s -- "$2" "$1"
 }
 
-remove_or_backup() {
-    local path="$1"
-    if [ -e "$path" ] || [ -L "$path" ]; then
-        if [ -L "$path" ]; then
-            rm -- "$path"
-        else
-            move_to_backup "$path"
-        fi
+atomic_write() {
+    local path="$1" temporary
+    temporary="$(mktemp "${path%/*}/.agent-harness.XXXXXX")"
+    if printf '%s' "$2" > "$temporary" && {
+        # Portable mv treats directory links as containers unless unlinked first.
+        if [ -L "$path" ] || [ -d "$path" ]; then rm -rf -- "$path"; fi
+    } && mv -f -- "$temporary" "$path"; then
+        return
     fi
+    rm -f -- "$temporary"
+    return 1
 }
 
-read_directory() {
-    local label="$1"
-    local value
-    local canonical
-    while true; do
-        read -r -p "$label: " value
-        if [ -d "$value" ]; then
-            canonical="$(realpath -- "$value")"
-            if [ "$value" = "$canonical" ]; then
-                printf '%s\n' "$canonical"
-                return
-            fi
-            printf 'Directory must be an absolute canonical path without symbolic links: %s\n' "$value" >&2
-            continue
-        fi
-        printf 'Directory does not exist: %s\n' "$value" >&2
+render_codex_config() {
+    local quoted="$1"
+    quoted=${quoted//\\/\\\\}
+    quoted=${quoted//\"/\\\"}
+    TOML_ROOT="\"$quoted\"" awk '
+        /^writable_roots = \[\]$/ { print "writable_roots = [" ENVIRON["TOML_ROOT"] "]"; next }
+        { print }
+    ' "$root/codex/config.toml"
+}
+
+render_codex_hooks() {
+    local template
+    template="$(cat -- "$root/codex/hooks.json")" || return 1
+    "$node_path" --input-type=module - "$template" "$node_path" "$codex_target/hooks/project-memory-session-start.mjs" <<'JS'
+const [text, node, script] = process.argv.slice(2);
+const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
+const command = quote(node) + " " + quote(script);
+process.stdout.write(text.replace('"__AGENT_HARNESS_HOOK_COMMAND__"', () => JSON.stringify(command)));
+JS
+}
+
+main() {
+    parse_arguments "$@"
+    if [ "$target" != codex ]; then install_opencode_if_missing; fi
+    if [ "$target" != opencode ]; then install_codex_if_missing; fi
+    local memory_root codex_config codex_hooks asset node_path
+    memory_root="$(resolve_memory_path)"
+    if [ "$target" != opencode ]; then
+        node_path="$(command -v node)" || fail 'The Codex project-memory hook requires Node.js.'
+        [[ "$node_path" == /* && -f "$node_path" && -x "$node_path" ]] || fail 'Node.js must resolve to an absolute executable path.'
+        codex_config="$(render_codex_config "$memory_root")"
+        codex_hooks="$(render_codex_hooks)"
+    fi
+
+    mkdir -p -- "$harness_target" "$agents_target"
+    atomic_write "$harness_target/project-memory-root" "$memory_root"
+    managed_link "$harness_target/project-memory.mjs" "$root/shared/project-memory.mjs"
+    for asset in skills .skill-lock.json .gitignore; do
+        managed_link "$agents_target/$asset" "$root/agents/$asset"
     done
-}
-
-write_memory_root() {
-    local root_file="$1"
-    local memory_root="$2"
-    local temporary
-    temporary="$(mktemp "$config_target/project-memory-root.XXXXXX")"
-    printf '%s' "$memory_root" > "$temporary"
-    mv -f -- "$temporary" "$root_file"
-}
-
-initialize_memory_path() {
-    local root_file="$config_target/project-memory-root"
-    local legacy_parent_file="$config_target/project-memory-parent"
-    rm -f -- "$legacy_parent_file"
-    if [ -f "$root_file" ]; then
-        local stored_root
-        stored_root="$(cat -- "$root_file")"
-        if [ -d "$stored_root" ] \
-            && [ "$stored_root" = "$(realpath -- "$stored_root")" ]; then
-            write_memory_root "$root_file" "$stored_root"
-            return
-        fi
-        printf 'Stored project-memory root is invalid and must be configured again.\n' >&2
+    if [ "$target" != codex ]; then
+        mkdir -p -- "$opencode_target"
+        for asset in opencode.json AGENTS.md agents plugins; do
+            managed_link "$opencode_target/$asset" "$root/opencode/$asset"
+        done
+        rm -rf -- "$opencode_target/opencode.jsonc"
+        printf 'OpenCode config is linked from %s\n' "$root"
     fi
-
-    local memory_root
-    memory_root="$(read_directory 'Project-memory root directory')"
-
-    write_memory_root "$root_file" "$memory_root"
+    if [ "$target" != opencode ]; then
+        mkdir -p -- "$codex_target"
+        atomic_write "$codex_target/config.toml" "$codex_config"$'\n'
+        atomic_write "$codex_target/hooks.json" "$codex_hooks"$'\n'
+        for asset in AGENTS.md agents hooks; do
+            managed_link "$codex_target/$asset" "$root/codex/$asset"
+        done
+        printf 'Codex config is deployed from %s\n' "$root"
+    fi
+    printf 'Canonical skills are linked at %s\n' "$agents_target"
+    printf 'Restart each deployed agent host to load the new configuration.\n'
 }
 
-install_opencode_if_missing
-initialize_config_directory
-initialize_memory_path
-
-managed_link "$config_target/opencode.json" "$root/opencode/opencode.json"
-managed_link "$config_target/AGENTS.md" "$root/opencode/AGENTS.md"
-managed_link "$config_target/agents" "$root/opencode/agents"
-managed_link "$config_target/plugins" "$root/opencode/plugins"
-
-remove_or_backup "$config_target/opencode.jsonc"
-managed_link "$agents_target" "$root/agents"
-
-printf '%s' "$root" > "$config_target/.opencode-config-managed"
-printf 'OpenCode config and skills are linked from %s\n' "$root"
-printf 'Restart OpenCode to load the deployed files.\n'
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    main "$@"
+fi

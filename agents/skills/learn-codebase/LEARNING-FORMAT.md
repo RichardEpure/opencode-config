@@ -9,7 +9,7 @@ Run `node scripts/learning-workspace.mjs resolve <workspace-root>` from this ski
 Use Node's `os.tmpdir()` as `<os-temp>` and create:
 
 ```text
-<os-temp>/opencode/learn-codebase/<root-sha256>/
+<os-temp>/agent-harness/learn-codebase/<root-sha256>/
 ```
 
 The helper creates and validates real directories beneath the resolved OS temp directory, rejects filesystem links and identity-marker mismatches, and applies owner-only permissions where the platform supports them. It returns the canonical project root, full workspace key, and workspace path as JSON. Store the root and key in `Course.md`; refuse to resume if either differs from the helper result. Different Git worktrees intentionally receive different courses.

@@ -1,0 +1,19 @@
+{
+  "description": "Inject the opt-in neutral project-memory reference into Codex developer context.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "__AGENT_HARNESS_HOOK_COMMAND__",
+            "timeout": 5,
+            "statusMessage": "Loading project memory reference",
+            "additionalContextLimit": 1000
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -42,7 +42,7 @@ Completion criterion: every retained criterion is owned, every edge is necessary
 
 For each repository-changing integration parent, compare the two topologies in [CONTRACT.md](CONTRACT.md) and choose the one that best matches the approved graph. Do not prefer a stack merely because tasks have an order.
 
-Choose an integration branch when the graph branches, useful parallel frontiers exist, tasks have mixed result kinds, the parent needs isolated aggregate correction before destination publication, repository policy expects one aggregate parent PR, stack capability is unavailable, or the user intends one automated local run with an aggregate parent PR.
+Choose an integration branch when the graph branches, useful parallel frontiers exist, tasks have mixed result kinds, the parent needs isolated aggregate correction before destination publication, repository policy expects one aggregate parent PR, or stack capability is unavailable.
 
 Choose a linear GitHub stack only when at least two repository-changing tasks form one strict dependency chain in one repository, each layer builds directly on the preceding layer, every layer remains independently reviewable and green, the sequence tells one cohesive implementation story, every task layer will be published as a PR, aggregate acceptance can run against the top branch, and the task count fits the host's current stack-size limit. The stack replaces the integration branch and uses the destination as its trunk. Native blocker edges still express implementation order; the approved stack topology permits the controlled downstack readiness in [STACKS.md](STACKS.md). A single task leaves this workflow for ordinary single-session implementation as established in step 1.
 

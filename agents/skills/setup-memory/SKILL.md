@@ -11,7 +11,7 @@ Read the project-memory [artifact routing](../project-memory/ARTIFACT-ROUTING.md
 
 ## 1. Resolve the root
 
-Use the advertised root without reading host configuration. If the user supplies a replacement root, follow [HOST-ROOT.md](HOST-ROOT.md), persist it only after approval, require an OpenCode restart, and stop before project initialization.
+Use the advertised root without reading host configuration. If the user supplies a replacement root, follow [HOST-ROOT.md](HOST-ROOT.md), persist it only after approval, require every active agent harness to restart, and stop before project initialization.
 
 ## 2. Establish identity
 

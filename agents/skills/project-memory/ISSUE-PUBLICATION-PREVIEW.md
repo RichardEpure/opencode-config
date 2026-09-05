@@ -8,8 +8,8 @@ Show one concise numbered chat summary for the complete batch. For each issue in
 
 Create one browser preview for the entire batch:
 
-1. Resolve [the preview helper](scripts/issue-publication-preview.mjs) to an absolute path while retaining the active project as the command working directory; never use `.agents` or the helper directory as the working directory. Run `node <helper-path> workspace`, then `node <helper-path> cleanup-stale`. The first command creates or validates its owner-only marked workspace under OpenCode's OS-temporary directory; the second enumerates only that workspace and removes abandoned helper-owned manifests and previews older than 24 hours.
-2. Serialize only the sanitized exact outbound proposal as private JSON directly in the returned workspace using a filename matching `opencode-issue-preview-*.json` and owner-only permissions where the platform supports them. This is a narrow exception to project-memory's root boundary and must contain no private memory context. Use structured JSON serialization rather than shell interpolation. The complete shape is:
+1. Resolve [the preview helper](scripts/issue-publication-preview.mjs) to an absolute path while retaining the active project as the command working directory; never use `.agents` or the helper directory as the working directory. Run `node <helper-path> workspace`, then `node <helper-path> cleanup-stale`. The first command creates or validates its owner-only marked workspace under the agent harness OS-temporary namespace; the second removes abandoned helper-owned manifests and previews older than 24 hours.
+2. Serialize only the sanitized exact outbound proposal as private JSON directly in the returned workspace using a filename matching `issue-publication-preview-*.json` and owner-only permissions where the platform supports them. This is a narrow exception to project-memory's root boundary and must contain no private memory context. Use structured JSON serialization rather than shell interpolation. The complete shape is:
 
 ```json
 {
