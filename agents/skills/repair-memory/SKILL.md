@@ -1,34 +1,21 @@
 ---
 name: repair-memory
-description: Explicitly diagnose and repair external project-memory identity, paths, directory names, links, index entries, stale locks, or schema. Use only when the user asks to repair, relocate, rename, migrate, or reconcile project memory.
+description: Diagnose and recover external project memory when the user explicitly asks to repair identity, relocate records, resolve conflicts, or recover stale locks or partial writes. Routine format normalization belongs to project-memory.
 ---
 
 # Repair Memory
 
-Use the host-advertised root directly. Repair is explicit, previewed, and non-destructive. It may inspect immediate project metadata that ordinary activation cannot use. Run writes only as the primary agent.
+Use the host-advertised root directly. Explicit recovery and relocation are previewed and non-destructive. Routine format corrections follow ordinary `project-memory` normalization without requiring this skill. Repair may inspect immediate project metadata that ordinary activation cannot use. Run writes only as the primary agent.
 
 Read the shared [memory format](../project-memory/MEMORY-FORMAT.md), [concurrency](../project-memory/CONCURRENCY.md), and [history](../project-memory/HISTORY.md).
 
 ## Diagnose
 
-Collect current project path, repository name, Git common directory, normalized identity remote, and owner when available. Compare the likely directories, root `Index.md`, and immediate `Project.md` metadata. Account for moves, worktrees, clone choices, basename collisions, inactive registrations, broken links, synchronization conflicts, stale locks, and schema version.
+Collect current project path, repository name, Git common directory, normalized identity remote, and owner when available. Compare the likely directories, root `Index.md`, and immediate `Project.md` metadata. Account for moves, worktrees, clone choices, basename collisions, inactive registrations, broken links, synchronization conflicts, stale locks, and partial writes. Use the current memory contract to identify necessary corrections.
 
 ## Preview
 
-Show exact metadata, path, directory, link, index, archive, lock, and schema changes. Separate unambiguous repairs from choices. Preserve `memory-id` for the same logical project. Never merge, separate, discard, activate, or force-release memory without explicit approval.
-
-For version 1 to version 2 migration:
-
-- preserve `memory-id`, repository name, paths, Git common directories, identity remote, charter, and durable records
-- remove `setup-complete`, `identity-remote-name`, and the informational `remotes` list
-- ask neutrally for the `history` provider
-- retain tracker configuration when still wanted; otherwise omit it
-- initialize `tracker.next-local-id` to one more than the highest existing local issue ID
-- create `Archive/Work/` and reconcile completed workstreams as `Brief.md` plus `Outcome.md`
-- inspect old coordination and lock artifacts; remove them only after confirming no write is active
-- write `memory-version: 2` last and preserve `active` or `inactive` status; only an explicitly approved activation changes an inactive project to active
-
-Version 1 never upgrades during ordinary access.
+Show exact metadata, path, directory, link, index, archive, and lock changes. Separate unambiguous repairs from choices. Preserve `memory-id` for the same logical project. Never merge or separate project identities, discard durable content, reactivate memory, or force-release a lock without explicit approval.
 
 ## Apply
 

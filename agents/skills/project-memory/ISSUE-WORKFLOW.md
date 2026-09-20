@@ -10,7 +10,7 @@ Optional label mappings live under `tracker.github-labels` and are added only wh
 
 ## Local records
 
-Allocate `L-0001`, `L-0002`, and later IDs from `tracker.next-local-id` under the project lock, then increment it. This monotonic counter prevents reuse when `github-primary` deletes an unneeded closed record. If an older tracker configuration has no counter, initialize it to one more than the highest ID across drafts, published records, and archives. Use `Issues/Drafts/L-0001-support-csv-import.md`.
+Allocate `L-0001`, `L-0002`, and later IDs from `tracker.next-local-id` under the project lock, then increment it. Keep this counter above every previously issued local ID, including deleted records. Use `Issues/Drafts/L-0001-support-csv-import.md`.
 
 ```yaml
 ---

@@ -31,8 +31,8 @@ For a delta refresh:
 1. Compare each record's revision, source anchors, and invalidation conditions with current source.
 2. Reinspect affected records rather than trusting path matches alone.
 3. Check new or renamed entry points, lifecycles, data ownership, and major configuration for any warranted uncovered record.
-4. Preserve unaffected records byte-for-byte.
-5. Update `Orientation.md` only when its shape, links, reading order, coverage, or freshness summary changed.
+4. Preserve unaffected compliant records byte-for-byte; encountered format drift follows ordinary normalization without advancing verification evidence.
+5. Update `Orientation.md` when its shape, links, reading order, coverage, freshness summary, or format needs correction.
 6. Remove a record only when deletion, absorption, or replacement is proven; otherwise mark it `needs-review`.
 
 Identify meaningful modules and expensive-to-reconstruct flows before choosing documents or diagrams. Apply every selection gate in the shared contract. Do not create empty headings, decorative diagrams, exhaustive inventories, or proposals disguised as current architecture.

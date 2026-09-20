@@ -77,10 +77,16 @@ async function readLockFile(lockPath) {
   }
 
   try {
-    return JSON.parse(raw)
-  } catch {
-    return { malformed: true, raw }
-  }
+    const lock = JSON.parse(raw)
+    if (
+      lock &&
+      typeof lock.token === "string" && lock.token.length > 0 &&
+      typeof lock.operation === "string" && lock.operation.trim().length > 0 &&
+      Array.isArray(lock.affectedPaths) && lock.affectedPaths.every((value) => typeof value === "string") &&
+      typeof lock.createdAt === "string" && Number.isFinite(Date.parse(lock.createdAt))
+    ) return lock
+  } catch {}
+  return { malformed: true, raw }
 }
 
 export async function status(projectDirectory) {

@@ -22,10 +22,10 @@ async function fixture(t) {
 
 test("acquires, reports, and releases one project lock", async (t) => {
   const project = await fixture(t)
-  const acquired = await acquire(project, "reconcile state", ["State.md", "Work/example/State.md", "State.md"])
+  const acquired = await acquire(project, "reconcile state", ["State.md", "Work/example.md", "State.md"])
 
   assert.equal(acquired.lock.operation, "reconcile state")
-  assert.deepEqual(acquired.lock.affectedPaths, ["State.md", "Work/example/State.md"])
+  assert.deepEqual(acquired.lock.affectedPaths, ["State.md", "Work/example.md"])
   assert.equal((await status(project)).lock.token, acquired.lock.token)
 
   await assert.rejects(acquire(project, "other write"), (error) => {
@@ -50,16 +50,29 @@ test("force-release reports the removed stale lock", async (t) => {
   assert.equal((await status(project)).locked, false)
 })
 
-test("reports malformed locks for manual recovery", async (t) => {
+test("malformed locks block acquisition and remain recoverable", async (t) => {
   const project = await fixture(t)
   await mkdir(path.join(project, ".history"))
-  await writeFile(path.join(project, ".history", "lock"), "not-json")
 
-  const result = await status(project)
+  for (const raw of ["not-json", "null", "false", "0", '""', '"lock"', "[]", "{}", '{"token":"owner"}']) {
+    await writeFile(path.join(project, ".history", "lock"), raw)
+    const malformed = { malformed: true, raw }
 
-  assert.equal(result.locked, true)
-  assert.deepEqual(result.lock, { malformed: true, raw: "not-json" })
-  await forceRelease(project)
+    const result = await status(project)
+    assert.equal(result.locked, true, raw)
+    assert.deepEqual(result.lock, malformed)
+    await assert.rejects(acquire(project, "other write"), (error) => {
+      assert.ok(error instanceof LockExistsError)
+      assert.deepEqual(error.lock, malformed)
+      return true
+    })
+    await assert.rejects(release(project, "owner"), /malformed/)
+    assert.deepEqual((await forceRelease(project)).lock, malformed)
+    assert.equal((await status(project)).locked, false)
+  }
+
+  const acquired = await acquire(project, "recovered")
+  await release(project, acquired.lock.token)
 })
 
 test("rejects affected paths outside the project memory", async (t) => {
