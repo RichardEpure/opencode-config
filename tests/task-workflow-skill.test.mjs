@@ -66,8 +66,8 @@ test("manual tasks retain workspace, review, and publication gates", async () =>
 test("OpenCode retains only specialist roles and plan/build routing", async () => {
   const windows = JSON.parse(await read("opencode/windows.jsonc"))
   const portable = JSON.parse(await read("opencode/opencode.json"))
-  assert.equal(windows.mcp.aseprite.cwd, "{file:../agent-harness/aseprite-mcp-root}")
-  assert.equal(windows.mcp.aseprite.environment.ASEPRITE_PATH, "{file:../agent-harness/aseprite-executable}")
+  assert.equal(windows.mcp.servers.aseprite.cwd, "{file:../agent-harness/aseprite-mcp-root}")
+  assert.equal(windows.mcp.servers.aseprite.environment.ASEPRITE_PATH, "{file:../agent-harness/aseprite-executable}")
   const roleFiles = (await readdir(path.join(root, "opencode", "agents"))).sort()
   assert.deepEqual(roleFiles, ["godot-inspect.md", "godot.md", "pixel-art-inspect.md", "pixel-art.md"])
 
