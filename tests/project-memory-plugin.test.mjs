@@ -1,10 +1,10 @@
 import assert from "node:assert/strict"
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises"
+import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises"
 import { homedir, tmpdir } from "node:os"
 import path from "node:path"
 import test from "node:test"
 
-import { ProjectMemoryAdapter } from "../opencode/plugins/project-memory.js"
+import * as module from "../opencode/plugins/project-memory.js"
 import {
   projectMemoryReferencePrompt,
   projectMemoryRootFile,
@@ -23,10 +23,44 @@ async function fixture(t) {
   return directory
 }
 
-test("does not advertise memory without a configured root", async (t) => {
-  await fixture(t)
+async function setup() {
+  assert.equal(module.default?.id, "project-memory")
+  assert.equal(typeof module.default?.setup, "function")
+  const hooks = new Map()
+  const domain = (name) => ({
+    async hook(event, callback) {
+      hooks.set(`${name}.${event}`, callback)
+      return { async dispose() { hooks.delete(`${name}.${event}`) } }
+    },
+  })
+  await module.default.setup({ session: domain("session"), permission: domain("permission") })
+  return hooks
+}
 
-  assert.deepEqual(await ProjectMemoryAdapter(), {})
+async function configured(t) {
+  const directory = await fixture(t)
+  const root = path.join(directory, "memory")
+  await mkdir(root)
+  await writeFile(projectMemoryRootFile(), root)
+  return { directory, root }
+}
+
+async function evaluate(hooks, resources, action = "external_directory", effect = "ask") {
+  const event = { sessionID: "session", agent: "build", action, resources, effect }
+  await hooks.get("permission.evaluate")(event)
+  return event.effect
+}
+
+const boundary = (directory) => `${directory.replaceAll(path.sep, "/")}/*`
+
+test("exports the definition required by the OpenCode V2 loader", () => {
+  assert.equal(module.default?.id, "project-memory")
+  assert.equal(typeof module.default?.setup, "function")
+})
+
+test("does not advertise memory or grant permissions without a configured root", async (t) => {
+  await fixture(t)
+  assert.equal((await setup()).size, 0)
 })
 
 test("does not advertise malformed roots", async (t) => {
@@ -35,55 +69,84 @@ test("does not advertise malformed roots", async (t) => {
   const canonicalRoot = path.join(directory, "canonical-memory")
   const linkedRoot = path.join(directory, "linked-memory")
 
-  await writeFile(rootFile, "{file:project-memory-root}")
-  assert.deepEqual(await ProjectMemoryAdapter(), {})
-
-  await writeFile(rootFile, `${directory}\n`)
-  assert.deepEqual(await ProjectMemoryAdapter(), {})
+  for (const value of ["{file:project-memory-root}", `${directory}\n`, "relative"]) {
+    await writeFile(rootFile, value)
+    assert.equal((await setup()).size, 0)
+  }
 
   await mkdir(canonicalRoot)
   await symlink(canonicalRoot, linkedRoot, process.platform === "win32" ? "junction" : "dir")
   await writeFile(rootFile, linkedRoot)
-  assert.deepEqual(await ProjectMemoryAdapter(), {})
+  assert.equal((await setup()).size, 0)
 })
 
 test("shared reference prompt XML-escapes values", () => {
-  const prompt = projectMemoryReferencePrompt("/memory/&<root>\"")
-
-  assert.match(prompt, /<path>\/memory\/&amp;&lt;root&gt;&quot;<\/path>/)
+  assert.match(projectMemoryReferencePrompt("/memory/&<root>\""), /<path>\/memory\/&amp;&lt;root&gt;&quot;<\/path>/)
 })
 
-test("advertises any selected canonical directory", async (t) => {
+test("advertises any selected canonical directory as a V2 system text part", async (t) => {
   const directory = await fixture(t)
   const config = path.dirname(projectMemoryRootFile())
-  const rootFile = projectMemoryRootFile()
-  const configMemory = path.join(config, "memory")
-  await mkdir(configMemory)
 
-  for (const root of [config, configMemory, directory, homedir(), path.parse(directory).root]) {
-    await writeFile(rootFile, root)
-    const hooks = await ProjectMemoryAdapter()
-    const output = { system: [] }
-    await hooks["experimental.chat.system.transform"]({}, output)
-    assert.ok(output.system[0].includes(`<path>${root.replaceAll(path.sep, "/")}</path>`))
+  for (const root of [config, directory, homedir(), path.parse(directory).root]) {
+    await writeFile(projectMemoryRootFile(), root)
+    const hooks = await setup()
+    const event = { system: [{ type: "text", text: "existing instructions" }] }
+    await hooks.get("session.context")(event)
+    assert.equal(event.system[0].text, "existing instructions")
+    assert.deepEqual(event.system[1], { type: "text", text: projectMemoryReferencePrompt(root.replaceAll(path.sep, "/")) })
+
+    // Each outgoing context gets the reference, including the first turn after compaction.
+    const next = { system: [] }
+    await hooks.get("session.context")(next)
+    assert.deepEqual(next.system, [event.system[1]])
   }
 })
 
-test("advertises a literal reference and injects scoped permissions", async (t) => {
-  const directory = await fixture(t)
-  const root = path.join(directory, "memory")
-  const worktree = path.join(directory, "projects", "current")
+test("approves only trusted directory boundaries, including new memory subdirectories", async (t) => {
+  const { directory, root } = await configured(t)
+  const sibling = path.join(directory, "memory-other")
+  await mkdir(sibling)
+  const hooks = await setup()
+
+  assert.equal(await evaluate(hooks, [boundary(root)]), "allow")
+  assert.equal(await evaluate(hooks, [boundary(path.join(root, "new", "project"))]), "allow")
+  assert.equal(await evaluate(hooks, [boundary(sibling)]), "ask")
+  assert.equal(await evaluate(hooks, [boundary(directory)]), "ask")
+  assert.equal(await evaluate(hooks, [boundary(root), boundary(sibling)]), "ask")
+  assert.equal(await evaluate(hooks, []), "ask")
+  assert.equal(await evaluate(hooks, [root]), "ask")
+  assert.equal(await evaluate(hooks, ["relative/*"]), "ask")
+})
+
+test("does not approve symlink escapes from memory", async (t) => {
+  const { directory, root } = await configured(t)
+  const outside = path.join(directory, "outside")
+  const link = path.join(root, "escape")
+  await mkdir(outside)
+  await symlink(outside, link, process.platform === "win32" ? "junction" : "dir")
+  const hooks = await setup()
+
+  assert.equal(await evaluate(hooks, [boundary(link)]), "ask")
+  assert.equal(await evaluate(hooks, [boundary(path.join(link, "new"))]), "ask")
+
+  const broken = path.join(root, "broken")
+  const missing = path.join(directory, "missing")
+  await mkdir(missing)
+  await symlink(missing, broken, process.platform === "win32" ? "junction" : "dir")
+  await rm(missing, { recursive: true })
+  assert.equal(await evaluate(hooks, [boundary(broken)]), "ask")
+})
+
+test("approves deployed skill links only when the memory skills exist", async (t) => {
+  const { directory } = await configured(t)
   const cloneSkills = path.join(directory, "arbitrary-clone", "agents", "skills")
   const deployedSkills = path.join(directory, "home", ".agents", "skills")
-  await mkdir(root)
-  await mkdir(worktree, { recursive: true })
   await mkdir(path.join(cloneSkills, "project-memory"), { recursive: true })
   await mkdir(path.join(cloneSkills, "setup-memory"), { recursive: true })
   await mkdir(path.dirname(deployedSkills), { recursive: true })
   await writeFile(path.join(cloneSkills, "project-memory", "SKILL.md"), "# Project Memory\n")
-  await writeFile(path.join(cloneSkills, "setup-memory", "SKILL.md"), "# Setup Memory\n")
   await symlink(cloneSkills, deployedSkills, process.platform === "win32" ? "junction" : "dir")
-  await writeFile(projectMemoryRootFile(), root)
 
   const previousHome = process.env.HOME
   const previousUserProfile = process.env.USERPROFILE
@@ -96,56 +159,21 @@ test("advertises a literal reference and injects scoped permissions", async (t) 
     else process.env.USERPROFILE = previousUserProfile
   })
 
-  const hooks = await ProjectMemoryAdapter({ worktree })
-  const config = {
-    permission: {
-      read: { "*": "deny", "*.env": "deny" },
-      bash: "ask",
-    },
-  }
-  hooks.config(config)
-
-  const output = { system: [] }
-  await hooks["experimental.chat.system.transform"]({}, output)
-
-  const normalizedRoot = root.replaceAll(path.sep, "/")
-  const relativeRoot = path.relative(worktree, root).replaceAll(path.sep, "/")
-  const normalizedDeployedSkills = deployedSkills.replaceAll(path.sep, "/")
-  const normalizedCloneSkills = (await realpath(cloneSkills)).replaceAll(path.sep, "/")
-  const relativeCloneSkills = path.relative(worktree, normalizedCloneSkills).replaceAll(path.sep, "/")
-  assert.equal(config.references, undefined)
-  assert.match(output.system[0], /<name>project-memory<\/name>/)
-  assert.match(output.system[0], new RegExp(`<path>${normalizedRoot.replaceAll("\\", "\\\\")}</path>`))
-  assert.equal(config.permission.read["*.env"], "deny")
-  assert.equal(config.permission.read[normalizedRoot], "allow")
-  assert.equal(config.permission.read[`${normalizedRoot}/**`], "allow")
-  assert.equal(config.permission.read[relativeRoot], "allow")
-  assert.equal(config.permission.read[normalizedDeployedSkills], "allow")
-  assert.equal(config.permission.read[normalizedCloneSkills], "allow")
-  assert.equal(config.permission.read[relativeCloneSkills], "allow")
-  assert.equal(config.permission.read["*.env"], "deny")
-  assert.equal(config.permission.edit[normalizedRoot], "allow")
-  assert.equal(config.permission.edit[normalizedCloneSkills], undefined)
-  assert.equal(config.permission.glob[normalizedCloneSkills], "allow")
-  assert.equal(config.permission.grep[normalizedCloneSkills], "allow")
-  assert.equal(config.permission.list[normalizedRoot], "allow")
-  assert.equal(config.permission.list[normalizedCloneSkills], "allow")
-  assert.equal(config.permission.external_directory[normalizedRoot], "allow")
-  assert.equal(config.permission.external_directory[normalizedDeployedSkills], "allow")
-  assert.equal(config.permission.external_directory[normalizedCloneSkills], "allow")
-  assert.equal(config.permission.bash, "ask")
+  assert.equal(await evaluate(await setup(), [boundary(deployedSkills)]), "ask")
+  await writeFile(path.join(cloneSkills, "setup-memory", "SKILL.md"), "# Setup Memory\n")
+  const hooks = await setup()
+  assert.equal(await evaluate(hooks, [boundary(deployedSkills)]), "allow")
+  assert.equal(await evaluate(hooks, [boundary(cloneSkills)]), "allow")
 })
 
-test("preserves a top-level permission default", async (t) => {
-  const directory = await fixture(t)
-  const root = path.join(directory, "memory")
-  await mkdir(root)
-  await writeFile(projectMemoryRootFile(), root)
+test("preserves denials, file permissions, search permissions and unrelated actions", async (t) => {
+  const { root } = await configured(t)
+  const hooks = await setup()
 
-  const hooks = await ProjectMemoryAdapter()
-  const config = { permission: "deny" }
-  hooks.config(config)
-
-  assert.equal(config.permission["*"], "deny")
-  assert.equal(config.permission.read["*"], undefined)
+  assert.equal(await evaluate(hooks, [boundary(root)], "external_directory", "deny"), "deny")
+  for (const action of ["read", "edit", "glob", "grep", "shell", "subagent"]) {
+    assert.equal(await evaluate(hooks, [boundary(root)], action, "ask"), "ask")
+    assert.equal(await evaluate(hooks, [boundary(root)], action, "deny"), "deny")
+  }
+  assert.equal(await evaluate(hooks, [path.join(root, ".env")], "read", "ask"), "ask")
 })
