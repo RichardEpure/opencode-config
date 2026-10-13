@@ -4,8 +4,9 @@
 writable_roots = []
 
 # MCP servers are available to the parent and its subagents. Startup is optional;
-# unavailable servers may report connection warnings. Set machine-local Aseprite
-# paths in the process environment rather than committing them:
+# unavailable servers may report connection warnings. Setup embeds validated
+# machine-local Aseprite paths in the MCP environment, or omits Aseprite when
+# skipped. When using this template manually, supply these process variables:
 #   ASEPRITE_MCP_ROOT=/absolute/path/to/aseprite-mcp
 #   ASEPRITE_PATH=/absolute/path/to/aseprite
 [mcp_servers.aseprite]
