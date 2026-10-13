@@ -1,169 +1,36 @@
 # Agent Harness Config
 
-Private, cross-platform deployment for shared agent skills plus global OpenCode
-and Codex configuration, custom agents, plugins, hooks, and task workflows.
+## Setup
 
-## Install
+| Harness  | PowerShell             | Bash                     |
+| -------- | ---------------------- | ------------------------ |
+| OpenCode | `.\opencode\setup.ps1` | `bash opencode/setup.sh` |
+| Codex    | `.\codex\setup.ps1`    | `bash codex/setup.sh`    |
 
-Setup deploys **both OpenCode and Codex by default**. Select one host with
-`-Target` on Windows or `--target` on macOS/Linux:
+- **Windows:** elevated PowerShell 7.
+- **Node.js:** required for Codex hooks and Bash OpenCode setup when merging existing CLI preferences.
 
-| Selection | PowerShell | Bash |
-| --- | --- | --- |
-| Both (default) | `.\setup.ps1` | `./setup.sh` |
-| OpenCode only | `.\setup.ps1 -Target opencode` | `./setup.sh --target opencode` |
-| Codex only | `.\setup.ps1 -Target codex` | `./setup.sh --target codex` |
+Setup does not install Node.js or MCP dependencies.
 
-Windows setup runs from an elevated PowerShell 7 session. Quit the selected
-hosts before setup replaces their configuration. For unattended setup
-of both hosts, provide every machine-local path:
+Setup always prompts for paths:
 
-```powershell
-.\setup.ps1 -Target both `
-  -ProjectMemoryRoot C:\path\to\project-memory `
-  -AsepriteMcpRoot D:\path\to\aseprite-mcp `
-  -AsepriteExecutable E:\path\to\Aseprite.exe
-```
+- **Project memory:** an existing absolute directory without symlinks/junctions. Blank reuses a valid stored root; otherwise a path is required.
+- **Aseprite:** optional MCP directory and executable. Blank reuses a valid stored path, or skips when none exists; `skip` always skips the integration. Skipping either path omits Aseprite without erasing stored paths or changing the other harness's configuration.
 
-On macOS/Linux, pass the memory root or let setup prompt for it:
+After setup:
 
-```bash
-./setup.sh --target both --project-memory-root /absolute/path/to/project-memory
-```
-
-If a selected CLI is missing, setup uses its current official installation
-method. OpenCode uses its official shell installer on macOS/Linux and the
-existing Chocolatey flow on Windows. Codex uses OpenAI's official standalone
-installer on every platform. Existing CLI installations are left unchanged.
-The Codex project-memory hook requires Node.js; setup checks for `node` before
-replacing configuration.
+- **OpenCode:** run `opencode service restart`, then reopen the client.
+- **Codex:** restart, then review/trust the project-memory hook in `/hooks`.
 
 ## Deployment
 
-Canonical skills are linked at `~/.agents/skills`, alongside the repository's
-`.skill-lock.json` and `.gitignore`. OpenCode continues to use
-the platform configuration from `opencode/`, including its global instructions,
-agents, and plugins. Codex receives these assets from `codex/` under
-`${CODEX_HOME:-~/.codex}`:
+Each script configures only its harness plus shared assets.
 
-- `AGENTS.md`
-- `agents/`
-- `hooks.json`
-- `hooks/`
+| Destination                                   | Managed entries                                                                            |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `${XDG_CONFIG_HOME:-~/.config}/opencode`      | Generated platform config and merged `cli.json`; linked `AGENTS.md`, `agents/`, `plugins/` |
+| `${CODEX_HOME:-~/.codex}`                     | Generated `config.toml`, `hooks.json`; linked `AGENTS.md`, `agents/`, `hooks/`             |
+| `~/.agents`                                   | Linked `skills/`, `.skill-lock.json`, `.gitignore`                                         |
+| `${XDG_CONFIG_HOME:-~/.config}/agent-harness` | Linked `project-memory.mjs`; stored machine paths                                          |
 
-Those Codex assets are links into this checkout. `config.toml` and `hooks.json`
-are the exceptions: setup generates and atomically replaces them so the
-validated project-memory root and active `CODEX_HOME` can be embedded without
-committing machine paths. On Windows, the generated config also supplies
-configured Aseprite paths directly to the MCP environment. Codex-only setup
-does not prompt for optional Aseprite paths; pass both Aseprite parameters to
-configure them.
-
-Setup replaces its owned entries directly, without backups or ownership-marker
-checks. Local edits and additions inside these entries are discarded:
-
-| Destination | Replaced Entries |
-| --- | --- |
-| OpenCode config directory | Platform config, `AGENTS.md`, `agents/`, `plugins/`; the other platform's config is removed |
-| `${CODEX_HOME:-~/.codex}` | `config.toml`, `hooks.json`, `AGENTS.md`, `agents/`, `hooks/` |
-| `~/.agents` | `skills/`, `.skill-lock.json`, `.gitignore` |
-| Neutral `agent-harness` directory | `project-memory.mjs`; path sidecars are rewritten with validated values |
-
-Unrelated entries, authentication, session history, existing backups, and
-external project-memory data are preserved. Valid machine-local path settings
-are reused. Existing links are unlinked without deleting their targets; nested
-links in replaced directories are not followed. Old setup markers are ignored
-and left untouched like other unrelated entries.
-
-Each script installs missing CLIs, collects or reuses machine paths, then
-replaces its owned entries. Setup assumes this checkout has its normal structure
-and the configured destinations are sensible, separate locations; it does not
-audit source layouts or overlapping directories. Only selected hosts are
-configured, while shared skills and machine-path settings are always deployed.
-Generated files are replaced atomically, but deployment as a whole is not a
-transaction; an I/O failure may require rerunning setup.
-
-## Machine Paths
-
-The project-memory root is stored at
-`${XDG_CONFIG_HOME:-~/.config}/agent-harness/project-memory-root`. Roots that
-are relative, missing, or traverse a symbolic link or junction are rejected.
-
-Codex reads this sidecar for its advertised memory root, but its writable-root
-setting is generated by setup. After changing the memory directory, including
-through `setup-memory` or OpenCode-only setup, rerun setup for Codex with the new
-root and restart Codex. Restarting alone does not update that write grant.
-
-Windows stores supplied Aseprite selections alongside the neutral harness
-sidecars. OpenCode reads those files relative to its global configuration. On macOS/Linux, set
-`ASEPRITE_MCP_ROOT` and `ASEPRITE_PATH` in the environment before launching
-Codex if the Aseprite agents are needed. The Godot transport defaults to
-`http://127.0.0.1:8000/mcp` in `codex/config.toml`.
-
-The Aseprite transport requires `node`, `uv`, and the `aseprite_mcp` module in
-`ASEPRITE_MCP_ROOT`.
-
-## Hooks And Restart
-
-Setup generates one platform-specific hook command using the absolute Node
-executable selected in the setup shell. It preserves that path's symlinks rather
-than resolving them to a particular Node installation.
-
-On Windows, an nvm-windows installation selected on `PATH` normally resolves to
-the stable `NVM_SYMLINK` directory. `nvm use` retargets that directory, so later
-hook invocations follow the selected version without rerunning setup. On
-macOS/Linux, nvm normally supplies a version-specific path: rerun Codex setup
-after switching Node versions, then restart Codex. Rerun setup on either
-platform if the Node executable's path itself changes.
-
-Codex does not execute new or changed non-managed hooks until they are trusted.
-After setup or a hook update, run Codex, open `/hooks`, review the linked
-`project-memory-session-start.mjs` definition, and trust its current hash. Do
-not use `--dangerously-bypass-hook-trust` for ordinary interactive sessions.
-
-Quit and restart every deployed host after setup and after configuration,
-agent, skill, plugin, or hook changes. OpenCode and Codex load these files at
-session startup and running sessions do not reliably reload them.
-
-## Update
-
-Pulling this checkout updates linked configuration and skills immediately:
-
-```bash
-git pull --ff-only
-```
-
-Run setup again when deployment links, the generated Codex config, target
-selection, `CODEX_HOME`, or machine-local paths change. Rerunning replaces the
-same owned entries without creating backups.
-
-## Codex Specialist Runs
-
-Codex discovers the standalone files under `~/.codex/agents` as native custom
-agents. Dispatch `godot`, `godot-inspect`, `pixel-art`, and
-`pixel-art-inspect` through Codex's multi-agent tools. Roles specialize their
-instructions and share the parent's permissions and MCP tools. Inspection
-roles are instructed not to mutate; they do not have separate read-only
-sandboxes or enforced tool allowlists.
-
-MCP servers run outside Codex's command sandbox. Each specialist checks that
-its editor session or source paths target the intended project workspace.
-
-Both MCP transports are enabled in the parent configuration, with optional
-startup. Unavailable servers can report connection warnings; agents must report
-missing capabilities rather than claim verification. The parent Aseprite policy
-requires approval for arbitrary Lua, including calls made by subagents. An
-interactive session can request approval; a session unable to obtain it must
-treat the operation as blocked. OpenCode retains its own native agent permissions.
-
-## Task Workflow
-
-The shared `task-workflow` skill decomposes work into integration parents and
-dependent tasks for fresh sessions in either host. Request `list`, `start`,
-`resume`, or `complete` for individual tasks, or review and complete a parent.
-Delivery uses an approved integration branch or linear GitHub PR stack, with
-task and aggregate reviews and explicit publication and merge approval.
-
-Sequential work uses the current checkout. New worktrees require an explicit
-request for parallel implementation; integration-branch updates also require
-explicit approval.
+**Managed entries are overwritten without backups.**
