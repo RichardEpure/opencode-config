@@ -21,6 +21,8 @@ Approval is scoped to the actions presented. Acceptance of a diff, evidence, or 
 
 When proposing new commits, including checkpoints and integration corrections, load the [commit skill](../commit/SKILL.md). Include its plan in the applicable review and use this workflow's approval decision for those commits.
 
+Before proposing PR creation or a title or description edit, load the [pull-request skill](../pull-request/SKILL.md). Include its exact preview in the applicable approval decision for each affected request, including drafts, parent PRs and stack layers. Keep this workflow's branch, issue-linking and publication rules. Use the same decision for the displayed text and actions.
+
 Before creating any issue on GitHub or another remote tracker, follow the shared [remote issue publication preview](../project-memory/ISSUE-PUBLICATION-PREVIEW.md) for one complete batch. Use the same browser preview before replacing an existing issue title or body; metadata-only changes use an exact concise chat preview. For each issue, keep chat to its summary, exact outbound title, labels, attachments, parentage, dependencies, and other non-body fields; show the exact body only in the browser. Ask explicitly whether the complete chat and browser batch is okay to publish. Changed content or materially changed tracker state requires a fresh preview. A request to decompose, correct, or publish work authorises preparation, not unseen remote mutation.
 
 ## Fresh sessions

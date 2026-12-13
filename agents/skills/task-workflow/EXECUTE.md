@@ -61,14 +61,14 @@ Before review, fetch the current working base without changing the task branch. 
 
 ### Implementation review decision
 
-Before asking for approval, present the `commit` skill's ordered plan for the complete reviewed change with the diff and verification evidence. Include the commit count and each commit's purpose and content.
+Before asking for approval, present the `commit` skill's ordered plan for the complete reviewed change with the diff and verification evidence. Include the commit count and each commit's purpose and content. When proposing PR publication, include the `pull-request` preview for the planned result in this review. Keep the review evidence outside the PR description.
 
 Ask one user-choice question headed `Implementation review` that says `How would you like to proceed with the reviewed implementation?` and presents these authored options in this order; do not rename, omit, or replace either option:
 
 1. `Approve commit -> push -> PR` - accept the exact reviewed diff and displayed commit plan, reconcile it with the current working base when required, create the planned commit or commits, push the task branch, and create or update the named task PR.
 2. `Stop here and manually review` - leave the reviewed changes uncommitted in their current workspace, report the branch, workspace, diff and verification state, and end the turn without another question.
 
-For provisional work, identify the blocker branch as the temporary draft-PR base and state that merge is prohibited. Merge is never included. Do not create a backup branch, worktree, stash, patch copy, or other duplicate for this transition. A later user instruction to approve may resume publication only after re-reading the complete diff, base, and commit plan. If they still match the reviewed state, use that approval without asking again; if any differs, repeat this implementation review decision. Requested changes return through implementation, affected verification, review, and the same decision.
+For provisional work, identify the blocker branch as the temporary draft-PR base and state that merge is prohibited. Merge is never included. Do not create a backup branch, worktree, stash, patch copy, or other duplicate for this transition. A later user instruction to approve may resume publication only after rechecking the complete diff, base, commit plan and any PR preview. If they still match the reviewed state, use that approval without asking again; if any differs, repeat this implementation review decision. Requested changes return through implementation, affected verification, review, and the same decision.
 
 Completion criterion: the human selected `Approve commit -> push -> PR` for the exact verified local diff and displayed commit plan, or selected `Stop here and manually review` and the turn ended with the work preserved and no publication mutation.
 
