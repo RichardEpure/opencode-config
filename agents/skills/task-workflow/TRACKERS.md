@@ -10,6 +10,8 @@ Use `gh` for all GitHub operations. Resolve the repository from a verified remot
 
 Before drafting, inspect `.github/ISSUE_TEMPLATE/`, issue forms, contribution documentation, PR templates, and representative maintained issues. Follow their natural structure. When no useful convention exists, use a short problem/outcome description and only the acceptance detail needed to remove ambiguity. Do not add workflow manifests or mandatory coordination headings to issue bodies. Public issue comments use natural issue and branch references and omit commit SHAs.
 
+Before preview, use [Humanizer](../humanizer/SKILL.md) for a final wording pass on newly drafted public issue descriptions and substantive comments. Preserve the template, scope, acceptance criteria and references. Check the result against the agreed task; add no facts, assumptions, examples or conversation history. Reuse existing and approved text verbatim. The `pull-request` skill handles PR descriptions.
+
 Use native parent and dependency relationships when they reflect the approved disposition:
 
 ```text

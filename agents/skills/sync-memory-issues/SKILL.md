@@ -9,6 +9,8 @@ Run as the primary agent after a direct request. Stop without side effects when 
 
 Read `Project.md`, `State.md`, relevant decisions and issues after checking the simple project lock, then follow [ISSUE-WORKFLOW.md](../project-memory/ISSUE-WORKFLOW.md).
 
+Only when asked to author new public issue text, use [Humanizer](../humanizer/SKILL.md) on the new prose before recording the proposal and previewing it. Preserve the template, scope, acceptance criteria and references. Add no facts, assumptions, examples or conversation history. Publish and sync existing drafts and approved proposals verbatim; keep private notes and sync records out of the editing pass.
+
 1. Resolve whether the request publishes drafts, pushes explicit proposals, refreshes remote state, resolves conflicts, or archives completed issues.
 2. Validate tracker mode, GitHub repository when applicable, authentication, and visibility. `local` performs no GitHub operation.
 3. Fetch current GitHub state. Browser-preview every creation and every title or body replacement. Preview metadata-only updates concisely in chat.

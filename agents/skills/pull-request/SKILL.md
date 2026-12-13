@@ -31,6 +31,8 @@ Example title: **Add project member invitations**
 
 ## Preview and wait
 
+Before previewing a description you drafted or were asked to rewrite, use [Humanizer](../humanizer/SKILL.md) for a final wording pass. Keep the template, one bullet per change, technical meaning and issue references. Check the result against the diff and actual observations. Add no facts, examples, assumptions or conversation history. Leave supplied text intact unless asked to edit it.
+
 Show the repository, source → target, draft or ready status, and any required push outside the proposed text. Display the **exact title and complete Markdown description** in chat, including issue references. For writing or preview only, stop here.
 
 For publication, ask whether to approve, revise or cancel. Wait for explicit approval of the displayed request, including drafts. A request to open a PR or MR starts preparation. It does not approve unseen text. When another workflow includes this preview in its publication decision, use that single decision.
