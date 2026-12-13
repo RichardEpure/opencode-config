@@ -8,7 +8,7 @@ Use this contract when project memory or its task workflow creates or updates du
 2. Existing maintained repository documentation owns the product, API, architecture, or contribution contract it documents.
 3. Active external project memory owns AI-maintained continuity: private intent, accepted rationale, terminology, research, explanations, plans, and work state.
 4. The configured tracker owns issue contracts and operational issue state. When active memory has no `tracker` configuration, issue-producing workflows stop rather than creating a repository-local tracker.
-5. Temporary reasoning, previews, and handoffs use an owner-only OS-temporary location and are not canonical records.
+5. Temporary reasoning and handoffs use an owner-only OS-temporary location and are not canonical records.
 
 ## Repository documentation
 

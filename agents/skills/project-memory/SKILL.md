@@ -7,7 +7,7 @@ description: Maintain external project memory when an existing opted-in registra
 
 Use the host-advertised memory root directly. The adapter validates and exposes only that root; the activation rules in [MEMORY-FORMAT.md](MEMORY-FORMAT.md) select the project. Never inspect host configuration to rediscover the root. `setup-memory` alone initializes a project.
 
-Keep all access under the root and do not follow a filesystem link outside it. Issue preview may use its marked owner-only OS-temporary workspace for sanitized outbound content.
+Keep all access under the root and do not follow a filesystem link outside it.
 
 ## Activate and read
 
