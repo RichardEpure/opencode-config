@@ -259,6 +259,15 @@
       "pluginName": "mattpocock-skills",
       "installedAt": "2026-08-05T23:52:39.156Z",
       "updatedAt": "2026-08-05T23:52:39.156Z"
+    },
+    "humanizer": {
+      "source": "blader/humanizer",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/blader/humanizer.git",
+      "skillPath": "skills/humanizer/SKILL.md",
+      "skillFolderHash": "ae4093b3ddc217fdab73040838ae5dcd358b2dd9",
+      "installedAt": "2026-12-13T16:32:58.843Z",
+      "updatedAt": "2026-12-13T16:32:58.843Z"
     }
   },
   "dismissed": {
