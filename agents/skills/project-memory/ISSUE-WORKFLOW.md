@@ -6,7 +6,7 @@ Issue tracking exists only when `Project.md` has `tracker` metadata:
 - `local-first-github`: memory is canonical before publication; GitHub becomes operationally canonical after publication while local intent remains durable.
 - `github-primary`: search GitHub first; local drafts stage missing issues and GitHub is canonical after publication.
 
-Optional label mappings live under `tracker.github-labels` and are added only when needed.
+For GitHub operations, verify authentication and the configured `tracker.github` repository. Use optional `tracker.github-labels` mappings as needed. Modify GitHub only on an explicit request to publish or synchronize.
 
 ## Local records
 
@@ -45,15 +45,27 @@ Optional private rationale and links that are never published.
 
 For new or explicitly revised text, follow the issue skill from [Establish the request](../issue/SKILL.md#establish-the-request) through [Finalise the wording](../issue/SKILL.md#finalise-the-wording). Store the resulting title and body in the record above. Use existing drafts verbatim during publication and sync.
 
+## Import from GitHub
+
+When asked to import issues, match existing records by repository and issue number. Create missing [published records](#published-records-and-proposals) and establish their baselines from current GitHub content. Preserve local context and follow the [synchronization rules](#synchronization-baseline) to resolve conflicts.
+
+Imports preserve the GitHub title and body verbatim and leave GitHub unchanged.
+
 ## Publication
 
 Only the title, `## GitHub Body` and explicitly approved remote fields go to GitHub. Keep private context and sync metadata out of the proposal.
 
-Use the configured tracker for [validation](../issue/SKILL.md#validate-the-issue) and [preview and approval](../issue/SKILL.md#preview-and-approval). Prepare and approve outside the project lock. When a calling workflow has already completed these steps, continue with its approved proposal.
+For linked issues, fetch current GitHub state and resolve [sync conflicts](#synchronization-baseline) before preparing updates. Use the configured tracker for [validation](../issue/SKILL.md#validate-the-issue) and [preview and approval](../issue/SKILL.md#preview-and-approval) outside the project lock. When a calling workflow has already completed these steps, continue with its approved proposal.
+
+For multiple issues, combine the individual previews into one numbered list in chat. Show shared details once, refer to new issues by preview number and obtain one approval for the complete batch.
 
 ### Apply approved changes
 
-Acquire the lock before writing. Re-read local records and baselines, and refresh GitHub state when applicable. If fresh approval is needed, release the lock first. Otherwise [publish and verify](../issue/SKILL.md#publish) under the lock, retaining it through reconciliation and optional Git history. If a remote call's outcome is unknown, fetch GitHub and resolve any ambiguity with the user before retrying.
+Acquire the lock before writing. Re-read local records and baselines, and refresh GitHub state when applicable. If the proposal or material state changed, release the lock and present the complete outstanding proposal for fresh approval.
+
+[Publish and verify](../issue/SKILL.md#publish) prerequisites first. Map preview numbers to returned IDs, verify relationships and reconcile each result locally. Retain the lock through reconciliation and optional Git history, then release it.
+
+On partial failure, fetch actual outcomes and resume only outstanding work. Resolve ambiguous results with the user before retrying. Report issue links, local changes, conflicts, skipped items and history warnings.
 
 ## Published records and proposals
 
@@ -65,9 +77,7 @@ Remote changes must be explicit through `proposed-github-title`, `proposed-githu
 
 Store the last synchronized title, body, state, sorted labels, remote timestamp, and SHA-256 snapshot in `Issues/Baselines/<local-id>.md`. This is machine-managed synchronization state, not project history.
 
-When remote body content is unsafe for memory, use `sync-mode: metadata-only`, retain safe metadata and hashes, and prohibit automated body pushes.
-
-Before mutation, compare the local proposal and current remote field against the same baseline. Missing or contradictory identity, an unsafe baseline, or changes on both sides are conflicts. Present baseline, local, remote, and a recommendation; the user chooses the result. Uncontested remote changes may be pulled under the project lock.
+Before mutation, compare the local proposal and current remote field against the same baseline. Treat missing or contradictory issue identity, a missing or inconsistent baseline, or changes on both sides as conflicts. Present baseline, local, remote, and a recommendation; the user chooses the result. Uncontested remote changes may be pulled under the project lock.
 
 After successful mutation, fetch the resulting issue and update the thin record and baseline. A later local or Git-history failure never authorizes retrying an already successful remote operation.
 
