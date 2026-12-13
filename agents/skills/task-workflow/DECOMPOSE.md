@@ -4,43 +4,47 @@
 
 Resolve the repository, tracker adapter, destination branch, and source problem or issue. An existing source must be an issue, not a pull request. When the user supplies only a problem, inspect repository issue conventions and draft only the durable issue or issues the approved decomposition actually needs; do not create a temporary source merely to supersede it.
 
-Read the source body and material comments, repository instructions, issue templates, contribution guidance, accepted decisions, relevant project memory, current implementation, tests, and existing tracker or branch artefacts. Reconcile compatible sub-issues, dependencies, branches, and PRs; never duplicate, discard, or repurpose them silently. When material comments changed the contract, stop and preview a repository-conventional source-body update or an approved durable decision source; discussion alone is not a fresh-session contract.
+Read the source body and material comments, repository instructions, issue templates, contribution guidance, accepted decisions, relevant project memory, current implementation, tests, and existing tracker or branch artefacts. Scope investigation to the selected source and the boundaries needed for this level. For a previously identified parent, recover the enclosing criteria and check upstream results against the current repository before designing tasks. Reconcile compatible sub-issues, dependencies, branches, and PRs; never duplicate, discard, or repurpose them silently. When material comments changed the contract, stop and preview a repository-conventional source-body update or an approved durable decision source; discussion alone is not a fresh-session contract.
 
-Stop and recommend decision work when product or architectural questions still affect issue contracts. If the source already fits one fresh session, has no independently valuable slices, and its expected code change fits one reasonably reviewable PR, create no children, end this workflow, and recommend ordinary single-session implementation. Otherwise continue decomposition.
+Stop and recommend decision work when product or architectural questions still affect this level's contracts. If the source already fits one fresh session, has no independently valuable slices, and its expected code change fits one reasonably reviewable PR, create no children and recommend ordinary single-session implementation. For an existing child or replacement parent, preserve its relationships and preview a durable standalone handoff through [TRACKERS.md](TRACKERS.md) for approval. End decomposition here. Otherwise continue.
 
 Completion criterion: the outcome is durable and sufficiently decided, and every issue this workflow will create is necessary.
 
 ## 2. Choose the disposition
 
-Classify the source before designing issue edges:
+Classify the source before designing issue edges. Honour an existing approved role. If a selected integration parent now requires multiple parents, pause for explicit replanning.
 
 - **Integration parent:** the source retains one bounded outcome and can be satisfied by fresh-session tasks through one approved repository delivery topology.
 - **Umbrella:** the source retains aggregate acceptance criteria, a combined outcome, cross-parent verification, or a final coordination decision. Create integration-parent sub-issues beneath it; the umbrella owns no integration branch.
-- **Superseded source:** independent replacement integration parents collectively own every source criterion, and no aggregate contract remains. The replacements stand alone rather than becoming sub-issues of the source. After all replacements exist and are verified, record supersession through the selected tracker adapter and close or complete the source using repository conventions.
+- **Superseded source:** independent replacement integration parents collectively own every source criterion, and no aggregate contract remains. Create the replacements as standalone issues. After all replacements exist and are verified, record supersession through the selected tracker adapter and close or complete the source using repository conventions.
 
 Dependencies between replacement parents do not by themselves require an umbrella. Use native blocker relationships between them. If disposition is ambiguous, show which source criteria would remain at the umbrella and ask one narrow question.
 
-Completion criterion: the source is either one integration parent, a meaningful umbrella, or fully replaceable without a ceremonial container.
+Completion criterion: the source is an integration parent, an umbrella with aggregate criteria, or fully covered by independent replacements.
 
 ## 3. Design the graph
 
-Draft the smallest set of independently reviewable issues that collectively satisfy the retained contract:
+Draft only the immediate children or replacements of this source. Choose the smallest set of independently reviewable issues that collectively satisfy the retained contract:
 
 - For an integration parent, create tasks that each fit one fresh session.
-- For an umbrella, create integration parents that each own an independently integrated outcome and may later be decomposed into tasks.
+- For an umbrella, create integration parents that each own an independently integrated outcome.
 - For a superseded source, create self-contained replacement integration parents with no operational dependency on the closed source.
 
 For each proposed issue establish its natural title, deliverable, relevant current behaviour, boundaries, acceptance evidence, blockers, and whether it produces code, repository-backed evidence, or external evidence. Every retained source criterion must have exactly one clear owner or an explicitly aggregate owner.
 
-Inspect every pair on the same frontier for contract or mutation overlap. Merge, sequence, or establish a seam until each frontier is safe for parallel work. Check every proposed code issue with no children against the one-reviewable-PR rule in [CONTRACT.md](CONTRACT.md). When an issue is likely to produce several thousand changed lines or combine too many concepts, split it into smaller complete outcomes or make it a parent with smaller child issues. Treat line count as a warning, not a fixed limit. Use expand-migrate-contract ordering for a wide mechanical change that cannot remain working as one vertical slice. Validate that every dependency graph is acyclic and that each task fits one fresh session.
+Inspect every pair on the same frontier for contract or mutation overlap. Merge, sequence, or establish a seam until each frontier is safe for parallel work. Validate that the dependency graph is acyclic.
+
+For an umbrella or superseded source, **go directly to step 6** after checking the parent boundaries and dependencies. Defer task design, delivery selection and branch creation to each parent's own decomposition.
+
+For an integration parent, check each task against the fresh-session and one-reviewable-PR rules in [CONTRACT.md](CONTRACT.md). Split oversized tasks into smaller complete outcomes at this level. Use expand-migrate-contract ordering for a wide mechanical change that cannot remain working as one vertical slice.
 
 Native tracker relationships carry parentage and blockers; mention an exceptional source or prerequisite in prose only when the issue would otherwise be ambiguous.
 
-Completion criterion: every retained criterion is owned, every edge is necessary, and every frontier is independently executable.
+Completion criterion: every retained criterion is owned, every edge is necessary, and issues on the same frontier can be worked on independently at the selected level.
 
 ## 4. Choose the delivery topology
 
-For each repository-changing integration parent, compare the two topologies in [CONTRACT.md](CONTRACT.md) and choose the one that best matches the approved graph. Do not prefer a stack merely because tasks have an order.
+For the selected repository-changing integration parent, compare the two topologies in [CONTRACT.md](CONTRACT.md) against the proposed task graph and the criteria below.
 
 Choose an integration branch when the graph branches, useful parallel frontiers exist, tasks have mixed result kinds, the parent needs isolated aggregate correction before destination publication, repository policy expects one aggregate parent PR, or stack capability is unavailable.
 
@@ -48,7 +52,7 @@ Choose a linear GitHub stack only when at least two repository-changing tasks fo
 
 Before proposing a stack, verify repository policy and checks support GitHub Stacked PRs and stack-aware merge, and verify the official `github/gh-stack` extension and repository feature are available as described in [STACKS.md](STACKS.md). Installing the extension or enabling a repository feature requires separate explicit user approval. When a stack is structurally preferable but capability is merely missing or uncertain, show that constraint and ask whether to establish capability or use an integration branch. Choose the integration branch without asking when policy or host support makes stacks infeasible.
 
-Completion criterion: every repository-changing integration parent has one justified, feasible delivery topology, and a linear stack is selected only for a strict cohesive chain.
+Completion criterion: the selected repository-changing parent has one justified, feasible delivery topology, and a linear stack is selected only for a strict cohesive chain.
 
 ## 5. Establish delivery
 
@@ -58,19 +62,19 @@ Create `integration/<parent-id>-<slug>` from the current destination only as par
 
 For a linear-stack parent, create no integration branch during decomposition. Record the destination trunk and ordered task chain in the approved natural parent coordination comment or external coordination record. Stack branches and the GitHub stack object are established incrementally during task execution through [STACKS.md](STACKS.md).
 
-An evidence-only integration parent uses no repository delivery topology. Umbrella and superseded-source decomposition create no integration branches or stacks in this invocation; each replacement or child integration parent establishes its own delivery topology when its task graph is separately approved.
+An evidence-only integration parent uses no repository delivery topology.
 
 Completion criterion: every integration parent being decomposed now has one feasible delivery topology and deterministic branch names, or is explicitly evidence-only.
 
 ## 6. Preview and publish
 
-Prepare each [issue preview](../issue/SKILL.md#preview-and-approval) and combine them into one numbered batch in chat. Show shared details once and use preview numbers for relationships between new issues. Include these decomposition details alongside the issues:
+Prepare each [issue preview](../issue/SKILL.md#preview-and-approval) and combine them into one numbered batch in chat. Lead with a proposed [status tree](STATUS.md) using the same preview numbers for new issues and relationships. Show shared details once. Include these decomposition details alongside the issues:
 
 - Source creation or preserved source identity.
 - Source disposition: integration parent, umbrella, or superseded.
 - The result kind for each task.
 - Blocking edges and parallel frontiers.
-- For an integration parent, the selected delivery topology and concise rationale. Show the destination and integration branch for integration-branch delivery; show the destination trunk and ordered bottom-to-top task chain for linear-stack delivery; otherwise show evidence-only status.
+- Only when proposing the selected parent's tasks, the delivery topology and concise rationale. Show the destination and integration branch for integration-branch delivery; show the destination trunk and ordered bottom-to-top task chain for linear-stack delivery; otherwise show evidence-only status.
 - Existing artefacts to reuse and every tracker, branch, comment, closure, and external-record mutation.
 
 Ask about granularity, missing scope, false independence, blocking edges, and source disposition. Obtain explicit approval for the complete batch in chat. Immediately before mutation, re-fetch source, hierarchy, dependencies, branches, destination revision, repository visibility, and external records. If the proposal or material state changed, present the full revised batch for fresh approval.
@@ -81,6 +85,6 @@ Preserve issue bodies unless the approved batch canonicalises material decisions
 
 For a superseded source, create and verify every replacement before closing the source. If any replacement or relationship is missing, keep the source open. For GitHub, add a natural comment such as `This issue has been split into #421 and #422. Each now owns an independent outcome, so this issue is closed as superseded.` For local tracking, atomically record replacement IDs and `resolution: superseded` instead. Then close or complete the source using repository conventions.
 
-After successful local creation or remote publication, when the verified initial frontier contains an implementation-ready task, end with this short handoff: `Tasks are ready. In a fresh session, use the task-workflow skill to list available tasks or start <issue-id>.` If no task is ready, report the exact blocker or further decomposition needed instead of showing this handoff.
+After successful local creation or remote publication, show the verified [status tree](STATUS.md) with actual IDs and next actions. For example, `Next: Decompose #101 or #103.` or `Next: Start #105.` If nothing is ready, identify the blocker. End the operation here.
 
 Completion criterion: approved issues and edges exist exactly once, every required shared base exists, any superseded source is safely resolved, and the reported initial frontiers match tracker reality.

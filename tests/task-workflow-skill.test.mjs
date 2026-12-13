@@ -17,6 +17,7 @@ test("task-workflow routes decomposition, execution, and integration", async () 
   assert.match(router, /\*\*Execute:\*\*.*\[EXECUTE\.md\]\(EXECUTE\.md\)/)
   assert.match(router, /\*\*Integrate:\*\*.*\[INTEGRATE\.md\]\(INTEGRATE\.md\)/)
   assert.match(router, /\[STACKS\.md\]\(STACKS\.md\)/)
+  assert.match(router, /\[STATUS\.md\]\(STATUS\.md\)/)
   assert.match(router, /\[TRACKERS\.md\]\(TRACKERS\.md\)/)
 })
 
@@ -28,6 +29,7 @@ test("all local task-workflow Markdown links resolve", async () => {
     "EXECUTE.md",
     "INTEGRATE.md",
     "STACKS.md",
+    "STATUS.md",
     "TRACKERS.md",
   ]
 

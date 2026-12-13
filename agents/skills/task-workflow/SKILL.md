@@ -1,24 +1,24 @@
 ---
 name: task-workflow
-description: Coordinate tracker-backed implementation across fresh sessions. Use to split a problem into integration-owning parents or dependent tasks; choose an integration branch or linear GitHub PR stack; list, start, resume, or complete a task; batch-retarget dependent PRs after a blocker merge; explicitly update an integration branch; or review and complete a parent or umbrella.
+description: Coordinate tracker-backed work in one or more sessions. Use to decompose a proposal or issue one level at a time; list the full status tree from any issue; choose an integration branch or linear GitHub PR stack; start, resume, or complete a task; batch-retarget dependent PRs after a blocker merge; explicitly update an integration branch; or review and complete a parent or umbrella.
 ---
 
 # Task Workflow
 
-Turn a resolved outcome into ordinary issues that separate sessions in the current agent harness can implement safely. This skill owns decomposition, task execution, and parent integration end to end; follow its workflow directly.
+Turn a resolved outcome into ordinary issues. Each operation must be recoverable in a fresh session. The user can continue in the current session or start another at any point.
 
 Resolve durable artifacts through the project-memory [artifact-routing contract](../project-memory/ARTIFACT-ROUTING.md).
 
 Read [CONTRACT.md](CONTRACT.md) for every mode, then take exactly one branch:
 
-- **Decompose:** For `split`, `break down`, or a problem that needs fresh-session work, follow [DECOMPOSE.md](DECOMPOSE.md).
-- **Execute:** For `list`, `start`, `resume`, or `complete` a task, `transition dependent` for one named task, or `transition dependants` for one merged blocker, follow [EXECUTE.md](EXECUTE.md).
+- **Decompose:** For `decompose`, `split`, or `break down` one source, follow [DECOMPOSE.md](DECOMPOSE.md).
+- **Execute:** For `list` from any issue, `start`, `resume`, or `complete` a task, `transition dependent` for one named task, or `transition dependants` for one merged blocker, follow [EXECUTE.md](EXECUTE.md).
 - **Integrate:** For an explicitly requested integration-branch update, parent review or completion, or umbrella completion, follow [INTEGRATE.md](INTEGRATE.md).
 
-Read only the applicable branch plus [TRACKERS.md](TRACKERS.md). Ask one narrow question when the requested mode or issue role is ambiguous.
+Read only the applicable branch plus [TRACKERS.md](TRACKERS.md). Use [STATUS.md](STATUS.md) when displaying a workflow tree. Ask one narrow question when the requested mode or issue role is ambiguous.
 
-Execution and parent integration require a decomposed integration-parent/task relationship and its approved delivery topology. When execution or integration uses a linear GitHub stack, also read [STACKS.md](STACKS.md). When decomposition determines that no children are useful, this workflow ends and hands the issue back for ordinary single-session implementation.
+Listing is read-only and works before task graphs exist. Task work and parent integration require a decomposed integration-parent/task relationship and, for repository changes, its approved delivery topology. When execution or integration uses a linear GitHub stack, also read [STACKS.md](STACKS.md). When decomposition determines that no children are useful, hand the issue back for ordinary single-session implementation.
 
 Repository policy governs issue shape, status, compatible branch mechanics, review, and merge authority. The approved integration-branch or linear-stack topology is invariant until explicit replanning; stop when policy conflicts with it. Human merge is the default. Every remote mutation requires either the approved decomposition batch or explicit authority in the current task, blocker-transition, stack, or integration session.
 
-When matching project memory is active, resolve tracker authority from `Project.md` and follow its stable-read, reconciliation, concurrency, issue, and best-effort history workflows. Local task records live in that external project memory, not in the repository. When neither GitHub nor matching active project memory can provide a tracker, stop without creating repository-local workflow documentation.
+When matching project memory is active, resolve tracker authority from `Project.md` and follow its stable-read, reconciliation, concurrency, issue, and best-effort history workflows. Store local task records only in that external project memory. When neither GitHub nor matching active project memory can provide a tracker, stop.

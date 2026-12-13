@@ -4,6 +4,14 @@ Support GitHub and matching active external project memory. Active `Project.md` 
 
 Resolve tracker authority before reading or mutating issues. When active project memory has `tracker`, use its `local`, `local-first-github`, or `github-primary` mode. Active memory without `tracker` has issue tracking disabled. When no configured tracker exists, stop without creating `.scratch` or other repository-local workflow documentation.
 
+## Recover the hierarchy
+
+Resolve roles from approved relationships and durable coordination. An umbrella's immediate children and a superseded source's replacements are integration parents. Each integration parent's approved children are tasks. Check approval, publication and handoff evidence before treating a childless parent as needing decomposition. Ask when the available evidence leaves the role ambiguous.
+
+For a status tree, follow parent links from the selected issue to the highest enclosing umbrella or independent parent. Enumerate all descendants, including closed issues and archived local records. Keep replacement parents as independent roots when listing a superseded source. Follow blocker links separately to verify dependencies across branches of the tree. Report any inaccessible part of the hierarchy as unverified.
+
+For a parent handed back for standalone implementation, reuse an existing durable decision or, with explicit approval, record the decision in external coordination or an ordinary issue comment. Keep the parent linked and verify its destination result or external evidence and closure before counting it complete.
+
 ## GitHub
 
 Use `gh` for all GitHub operations. Resolve the repository from a verified remote or explicit URL; never infer it from a directory name. Confirm authentication. Resolve a numeric source as an issue rather than a PR.
@@ -62,9 +70,11 @@ superseded-by-local-ids:
   - L-0003
 ```
 
-Put `delivery-topology` on every repository-changing integration parent. Put `stack-trunk` only on a linear-stack parent, add `stack-number` only after GitHub creates its stack object, and omit stack fields for integration-branch and evidence-only work. Derive stack order from approved blocker edges and verified GitHub stack state rather than duplicating it in every task. Omit other inapplicable fields and remove provisional fields per dependant only after its successful retargeting to integration; preserve them for failed, skipped, or partial transitions. Use project-memory statuses `idea`, `draft`, `ready`, `in-progress`, `blocked`, and `done`; derive provisional and stack availability from blockers and live PR state rather than adding a public label or new canonical status. A started provisional or stack task may remain `in-progress` while its topology keeps it non-mergeable. A superseded source becomes `done` only after every replacement exists and is verified, with `resolution: superseded` recording why it ended.
+Set `delivery-topology` when a repository-changing parent's task graph is approved. Until then, retain its role, parentage and blockers without delivery fields. Put `stack-trunk` only on a linear-stack parent, add `stack-number` only after GitHub creates its stack object, and omit stack fields for integration-branch and evidence-only work. Derive stack order from approved blocker edges and verified GitHub stack state. Omit other inapplicable fields and remove provisional fields per dependant only after its successful retargeting to integration; preserve them for failed, skipped, or partial transitions.
 
-For each active integration parent, use one workstream record such as `Work/<parent-slug>.md` for current coordination: links to the parent and tasks, destination, delivery topology, integration branch and reconciliation revisions or stack trunk and number, blocker or stack state when applicable, and next action. Follow the project-memory workstream format for source context, findings, and pending actions. Derive frontiers and stack order from issue relationships rather than duplicating them in state. Umbrella state links its integration parents and retains only aggregate blockers and next action.
+Use project-memory statuses `idea`, `draft`, `ready`, `in-progress`, `blocked`, and `done`. Derive provisional and stack availability from blockers and live PR state. Keep the corresponding labels in the status tree only. A started provisional or stack task may remain `in-progress` while its topology keeps it non-mergeable. A superseded source becomes `done` only after every replacement exists and is verified, with `resolution: superseded` recording why it ended.
+
+For each active integration parent, use one workstream record such as `Work/<parent-slug>.md` for current coordination: parent link, destination, blockers and next action. Add task links and applicable delivery details as established: integration branch and reconciliation revisions or stack trunk, number and state. Follow the project-memory workstream format for source context, findings, and pending actions. Derive frontiers and stack order from issue relationships. Umbrella state links its integration parents and retains only aggregate blockers and next action.
 
 Use the [memory write procedure](../project-memory/ISSUE-WORKFLOW.md#apply-approved-changes) for the approved decomposition batch. Create native relationships from external metadata; GitHub owns those relationships after publication. Apply the same lock, per-item reconciliation and recovery rules to approved blocker-transition and stack-publication batches.
 

@@ -16,7 +16,7 @@ For an umbrella, verify every required integration parent has reached the destin
 
 An invocation whose explicit purpose is to update or assess the shared integration base may continue to step 2 while integration-branch tasks are unfinished. It must stop after the approved update and graph re-evaluation; parent outcome verification remains blocked until every task is complete. Linear-stack destination movement is handled through [STACKS.md](STACKS.md), not an integration-update operation.
 
-For integration-branch delivery, reconcile existing parent PRs rather than creating duplicates. With a PR-capable remote, offer to create a missing draft parent PR after at least one task has landed and obtain explicit approval before doing so. Linear-stack delivery has no parent PR.
+For integration-branch delivery, reconcile existing parent PRs. With a PR-capable remote, offer to create a missing draft parent PR after at least one task has landed and obtain explicit approval before doing so. Linear-stack delivery has no parent PR.
 
 Classify an existing parent PR before proceeding:
 
@@ -24,7 +24,7 @@ Classify an existing parent PR before proceeding:
 - **Open with failed checks or requested changes:** preserve integration state and resume corrections through the local-review gate.
 - **Closed without merge:** keep the parent incomplete, preserve integration work, and ask whether to reopen, replace, or abandon the PR.
 - **Merged into the wrong destination:** treat the parent as incomplete and propose reopening it and creating an approved parent PR to the intended destination.
-- **Merged before required tasks completed:** do not treat the parent as done. Preserve published history, propose reopening or retaining unfinished tasks, and ask the user to replan the remaining delivery.
+- **Merged before required tasks completed:** keep the parent incomplete. Preserve published history, propose reopening or retaining unfinished tasks, and ask the user to replan the remaining delivery.
 - **Merged as intended after all tasks completed:** identify the merged destination revision and proceed through aggregate verification. Complete only when durable evidence proves review already occurred or post-merge verification and human acceptance now succeed.
 
 Completion criterion: the requested operation and issue role are known; outcome verification continues only when every integration-branch or evidence child is complete, every unmerged linear-stack child is stack-reviewed and ready for aggregate review, or an already-landed stack has complete destination evidence for post-merge verification.
@@ -41,7 +41,7 @@ For an explicitly requested update, use the current repository checkout by defau
 
 Immediately before an approved commit, re-fetch destination and integration and ensure both match the reviewed revisions. Without active project memory, prove before committing that the chosen operation preserves the reconciled revisions in durable Git or PR history. After a successful push, update external last-reconciled destination and integration-head records when active; otherwise verify the expected history. Re-evaluate every unfinished task against the new base and report the refreshed frontier. Task execution never performs this shared-base update.
 
-Stop after every integration-update-only operation. Continue to integration-branch parent verification only when the current request explicitly also includes review or completion and every task is complete.
+Show the refreshed [status tree](STATUS.md) after an integration update. Stop after every integration-update-only operation. Continue to integration-branch parent verification only when the current request explicitly also includes review or completion and every task is complete.
 
 Completion criterion: integration-branch destination movement is either observation-only or explicitly reconciled under current human authority; its final integration continues only when every task is complete. Linear-stack destination movement is reconciled through [STACKS.md](STACKS.md).
 
@@ -55,7 +55,7 @@ For integration-branch code, use the current repository checkout by default or i
 
 For unmerged linear-stack code, use [Review and merge the parent outcome](STACKS.md#6-review-and-merge-the-parent-outcome): recover the official stack, review the top branch's complete diff against the destination, and run aggregate checks before any stack merge. Do not create an integration workspace or parent PR.
 
-For an already-landed linear stack, use the current checkout at the verified destination result when it is safe to switch. Review every merged task PR's focused diff, the stack merge or queue evidence, and the resulting aggregate behaviour against the parent contract. Recover the pre-merge aggregate from durable PR and merge history rather than expecting a still-open top branch or a non-empty top-versus-destination diff.
+For an already-landed linear stack, use the current checkout at the verified destination result when it is safe to switch. Review every merged task PR's focused diff, the stack merge or queue evidence, and the resulting aggregate behaviour against the parent contract. Recover the pre-merge aggregate from durable PR and merge history.
 
 Run parent acceptance checks, the required full test suite, and code review against repository standards and the parent contract.
 
@@ -80,6 +80,8 @@ Only an explicit completion operation, or a prompt that names closure and reconc
 After aggregate evidence approval for an evidence-only parent, verify every task result remains valid, close the parent, reconcile external project memory, and expect no worktree, branch, PR, or merge.
 
 After aggregate umbrella approval, verify every required integration parent remains complete on the destination or against its evidence contract, close the umbrella, and reconcile external project memory. The umbrella itself has no branch or PR.
+
+After parent or umbrella completion, refresh the affected dependencies and show the updated [status tree](STATUS.md). Include newly unblocked parents awaiting decomposition. A completed parent counts once towards its umbrella, regardless of its task count.
 
 If the user abandons the effort, preview cleanup and tracker mutations and obtain explicit confirmation. Close or cancel unfinished issues according to repository policy, remove only approved workflow branches and worktrees, and preserve completed or otherwise valuable history. Never delete untracked or uncommitted work.
 

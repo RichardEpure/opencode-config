@@ -6,7 +6,7 @@ The workflow uses four internal roles while published issues remain ordinary rep
 
 - A **source** is the problem or issue being decomposed.
 - An **umbrella** retains an aggregate outcome owned by multiple integration parents but owns no integration branch.
-- An **integration parent** owns one bounded outcome, the acceptance criteria for its tasks, and one approved repository delivery topology when repository changes exist: an integration branch or a linear GitHub stack.
+- An **integration parent** owns one bounded outcome. When its tasks are defined, it owns their acceptance criteria and, for repository changes, one approved delivery topology: an integration branch or a linear GitHub stack.
 - A **task** owns one fresh-session deliverable and follows its immediate integration parent's approved delivery topology.
 
 The source may remain an integration parent, remain as an umbrella, or close as superseded by independent integration parents. Native parent and dependency relationships carry orchestration when the relationship remains meaningful. Material discussion that changes a contract must be incorporated using repository conventions or captured in an approved durable source linked from it.
@@ -23,9 +23,13 @@ Before proposing PR creation or a title or description edit, load the [pull-requ
 
 Use the selected tracker to [validate each issue](../issue/SKILL.md#validate-the-issue) and include its [preview](../issue/SKILL.md#preview-and-approval) in the applicable workflow decision. [Publish and verify](../issue/SKILL.md#publish) each approved change in dependency order using [TRACKERS.md](TRACKERS.md).
 
-## Fresh sessions
+## Incremental decomposition and session continuity
 
-A task is fresh-session ready when a new agent can recover its complete contract from durable sources without prior conversation. The execution workflow always loads:
+Decompose one source by one level per operation. An umbrella or superseded source yields integration parents; a selected integration parent yields tasks. Leave each new parent's implementation investigation, task graph and delivery choice for its own decomposition. The user chooses which source to decompose next and when. Approval of one batch never authorises another.
+
+Each parent must stand on its own: record its outcome, boundaries, acceptance evidence, prerequisites and links to shared decisions. When continuing work, recover those facts and any enclosing criteria from durable sources and verify them against the current implementation and blocker results.
+
+A task is fresh-session ready when a new agent can recover its complete contract from durable sources without prior conversation. To start or resume work on a selected task, load:
 
 1. Repository instructions and current implementation facts.
 2. The task body as its task-specific contract.
@@ -36,11 +40,11 @@ A task is fresh-session ready when a new agent can recover its complete contract
 
 Load exceptional sources linked naturally from the task. Avoid unrelated siblings and old discussion unless a contradiction requires them.
 
-Independent reviewers receive the task and parent contracts, relevant standards and decisions, exact workspace and base revision, and a fixed complete diff boundary. Supply relevant external material as stable content rather than unreadable paths. Reviewers remain independent of the implementer, use inspection commands only, and do not mutate repository, tracker, or project-memory state. Require file and line evidence for actionable findings and verify the workspace diff is unchanged after review.
+Independent reviewers receive the task and parent contracts, relevant standards and decisions, exact workspace and base revision, and a fixed complete diff boundary. Supply relevant external material as stable content accessible to reviewers. Reviewers remain independent of the implementer, use inspection commands only, and do not mutate repository, tracker, or project-memory state. Require file and line evidence for actionable findings and verify the workspace diff is unchanged after review.
 
 ## Independence
 
-Every task fits one fresh session, remains independently reviewable, and leaves its branch green. Any code issue with no child issues, whether standalone or nested under a parent, must fit one PR that a reviewer can reasonably understand. An expected change of several thousand lines is a warning that the issue should be split into smaller complete outcomes or become a parent for smaller child issues, not a fixed line limit. Judge the number of concepts and the review burden; generated output or one mechanical change may have many lines without being hard to review. Prefer narrow vertical behaviour. Enabling refactors and non-code prerequisites are valid when they independently establish a verifiable result needed by later work.
+Every task fits one fresh session, remains independently reviewable, and leaves its branch green. Every code task or issue selected for standalone implementation must fit one PR that a reviewer can reasonably understand. If a change is likely to span several thousand lines, consider splitting it into smaller outcomes. Judge the review burden by the number of concepts involved. Generated output or a single mechanical change can be large and still easy to review. Prefer narrow vertical behaviour. Enabling refactors and non-code prerequisites are valid when they independently establish a verifiable result needed by later work.
 
 Every pair on the same frontier must have compatible contracts and mutation scope. When two tasks would alter the same unstable seam, merge them, add a dependency, or create an earlier task that establishes a stable seam. Branch isolation never substitutes for design independence.
 
@@ -48,14 +52,16 @@ Dependencies form an acyclic graph. In integration-branch delivery, a code or re
 
 Incomplete blockers normally prevent implementation. A code task is **provisionally available** only when exactly one incomplete blocker remains, its issue is open, and it has one selected PR targeting the required integration branch that is open, ready for review, mergeable, green across all reported checks, and has no requested changes. The blocker head must be a retained branch in the same repository. The host and branch protections must support draft PRs, later base retargeting, and an explicitly approved force-with-lease update of the dependent branch. Two or more incomplete blockers always prevent work, even when every blocker has a PR. A selected provisional task remains blocked from merge and completion until its blocker is complete. Starting it requires explicit user confirmation after showing the blocker PR, verified head, and rework risk.
 
-That provisional gate belongs only to the integration-branch topology. A decomposition-approved linear stack uses the ordered downstack readiness, review, and recovery rules in [STACKS.md](STACKS.md); it is not a multi-level expansion of the provisional exception.
+The provisional gate applies only to integration-branch delivery. For an approved linear stack, use the downstack readiness, review and recovery rules in [STACKS.md](STACKS.md).
 
 One integration-parent workflow covers one repository and one approved delivery topology. An umbrella may coordinate several separately managed integration parents in that repository. Represent cross-repository work with separately managed linked issues and explicit blockers.
 
 ## Readiness and change
 
-Readiness is structural, not label-driven:
+Derive readiness from issue relationships, delivery evidence and tracker state:
 
+- An open integration parent with no approved task graph or standalone handoff: needs decomposition. Check its parentage or replacement relationship and coordination evidence first. Reconcile missing or partial records for previously approved work.
+- Evaluate dependencies separately. A parent can need decomposition and be blocked. Recommend unblocked parents for decomposition and offer tasks for implementation only when their parent is unblocked and they meet the readiness rules below. Verify parent completion against its destination or evidence contract and tracker closure.
 - An approved task exists: specified.
 - An open task has exactly one incomplete blocker with a qualifying PR and is not in progress: provisionally available.
 - An open task has complete blockers and is not in progress: available.
@@ -72,7 +78,7 @@ Unstarted tasks or integration parents may be edited or replaced after user appr
 
 ## Delivery topology
 
-Repository policy may change naming and compatible Git mechanics. Decomposition chooses exactly one topology for each repository-changing integration parent.
+Repository policy may change naming and compatible Git mechanics. Choose exactly one topology when approving a repository-changing integration parent's task graph.
 
 The **integration-branch topology** supports independent or branching task graphs:
 
@@ -97,7 +103,7 @@ The destination is the stack trunk, each higher PR targets the branch immediatel
 
 Provisional work in the integration-branch topology is an explicit one-level stacked exception. Create each dependent branch from the selected blocker PR's exact verified head, keep its dependent-owned commits linear above that recorded head, and open its review-only draft PR against the blocker branch. Sibling dependants branch independently from the same blocker and never include one another unless the dependency graph says so. Never merge a provisional PR into its blocker branch. Keep the blocker branch until every dependent draft has been retargeted or closed; stop when repository settings cannot preserve it. If the blocker head changes, pause each dependent until its branch is explicitly approved for rebase onto the new qualifying head, retested, reviewed, and updated with force-with-lease.
 
-For integration-branch delivery, when active project memory exists, external coordination records the destination revision from which integration was created, the last destination revision explicitly reconciled into it, and the current integration head. Otherwise recover those facts from Git ancestry and branch or PR history; before creating or updating integration, prove the chosen Git operation will preserve that evidence durably and stop when it will not. For linear-stack delivery, external coordination records the destination trunk and GitHub stack identity while GitHub carries branch order and PR state. These facts are comparison evidence, not public issue content and not a prohibition on later updates.
+For integration-branch delivery, when active project memory exists, external coordination records the destination revision from which integration was created, the last destination revision explicitly reconciled into it, and the current integration head. Otherwise recover those facts from Git ancestry and branch or PR history; before creating or updating integration, prove the chosen Git operation will preserve that evidence durably and stop when it will not. For linear-stack delivery, external coordination records the destination trunk and GitHub stack identity while GitHub carries branch order and PR state. Keep this comparison evidence out of public issues.
 
 Use the current repository checkout as the default workspace for sequential task and parent operations. For a new operation, require every selected workspace to be clean, attached to the expected branch or safe to switch, free of another Git operation, and not actively owned by unrelated work. Never stash, discard, or overwrite work to bypass an occupied checkout; stop and ask its owner how to proceed.
 
