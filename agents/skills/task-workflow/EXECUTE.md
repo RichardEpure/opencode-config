@@ -61,7 +61,7 @@ Before review, fetch the current working base without changing the task branch. 
 
 ### Implementation review decision
 
-Before asking for approval, inspect the complete reviewed change and choose its commit plan. Use one commit for one cohesive change. Split the result into an ordered commit series when it contains independently meaningful changes that remain coherent and reviewable at each commit; keep tests with the behaviour they verify, never split merely by file type, and exclude unrelated workspace changes. Present the proposed commit count, order, messages, and the purpose and content of each commit with the diff and verification evidence.
+Before asking for approval, present the `commit` skill's ordered plan for the complete reviewed change with the diff and verification evidence. Include the commit count and each commit's purpose and content.
 
 Ask one user-choice question headed `Implementation review` that says `How would you like to proceed with the reviewed implementation?` and presents these authored options in this order; do not rename, omit, or replace either option:
 
