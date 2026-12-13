@@ -17,7 +17,9 @@ Use the advertised root without reading host configuration. If the user supplies
 
 For Git, collect the absolute worktree root, repository directory name, resolved Git common directory, normalized identity remote when available, and remote owner when safely derivable. For a non-Git directory, ask the user to confirm the project root. Generate an immutable non-nil UUID.
 
-Check `<repository-name>` first. If it belongs to another identity, check or propose `<remote-owner>--<repository-name>`. Use path, common directory, or identity remote to detect an existing registration. Follow ordinary `project-memory` normalization for an existing opted-in match rather than reinitializing it. An independent clone with the same normalized identity remote shares the existing memory: add its path and resolved common directory to that registration. Resolve ambiguous identity or relocation through `repair-memory`; never merge from a folder name alone or reactivate an explicitly inactive registration implicitly.
+Use the [identity and activation rules](../project-memory/MEMORY-FORMAT.md#identity-and-activation) to match existing registrations, including relocated projects. If the match remains ambiguous, ask the user before proceeding. Leave inactive registrations inactive.
+
+Follow ordinary `project-memory` normalization for an existing opted-in match rather than reinitializing it. An independent clone with the same normalized identity remote shares the existing memory: add its path and resolved common directory to that registration.
 
 When an active registration already covers the current path and Git common directory, report it and stop after any separately requested orientation refresh. When it matches by identity remote but needs the current clone registered, use this branch instead of continuing setup:
 

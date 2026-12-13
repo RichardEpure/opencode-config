@@ -21,10 +21,9 @@ and maintained documentation.
 When no registration exists, continue normal project work silently. Report an
 existing candidate whose identity or opt-in cannot be established. Initialize
 memory only after an explicit `setup-memory` request; routine normalization
-needs no separate repair request. Use `repair-memory` for explicitly requested
-recovery or relocation. Modify GitHub through the memory issue workflow only
-when the user explicitly requests publication or synchronization and
-`Project.md` configures a tracker.
+needs no separate repair request. Modify GitHub through the memory issue
+workflow only when the user explicitly requests publication or synchronization
+and `Project.md` configures a tracker.
 
 Keep all memory access under the advertised root. Do not follow filesystem
 links outside it. Subagents return findings and proposed memory updates;
