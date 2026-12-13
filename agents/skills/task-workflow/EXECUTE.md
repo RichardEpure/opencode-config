@@ -41,7 +41,7 @@ Completion criterion: the session has current durable context and a safe selecte
 
 ## 3. Complete a non-code task
 
-Perform only the approved operational work the agent can safely do. Use a human-facing checklist or the `wizard` skill when the user must act. Collect the contract's declared evidence without exposing credentials or private output.
+Perform only the approved operational work the agent can safely do. Give the user a checklist for steps they must perform. Collect the contract's declared evidence without exposing credentials or private output.
 
 For external evidence, present the evidence and verification locally, then ask separately whether the evidence is accepted and whether the named tracker update may be made. Leave pending approval or incomplete work in progress. Skip repository publication and continue to completion only after the evidence can be independently verified.
 
