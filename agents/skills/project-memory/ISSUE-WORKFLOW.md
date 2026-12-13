@@ -41,20 +41,19 @@ The exact proposed GitHub issue body.
 Optional private rationale and links that are never published.
 ```
 
-Only the title, `## GitHub Body`, and explicitly approved remote fields are projected. Use plain language, desired outcomes, boundaries, and acceptance evidence. Do not invent implementation choices or thresholds.
+## Issue authoring
 
-## Publication safety
+For new or explicitly revised text, follow the issue skill from [Establish the request](../issue/SKILL.md#establish-the-request) through [Finalise the wording](../issue/SKILL.md#finalise-the-wording). Store the resulting title and body in the record above. Use existing drafts verbatim during publication and sync.
 
-Investigation and user approval happen without a lock. Before outbound work:
+## Publication
 
-1. Confirm repository and visibility.
-2. Inspect every outbound field and attachment for secrets, customer data, private paths, unnecessary personal information, and visibility-inappropriate content.
-3. Search for credible duplicate issues before creation.
-4. Revalidate the proposal against current project state and accepted decisions.
+Only the title, `## GitHub Body` and explicitly approved remote fields go to GitHub. Keep private context and sync metadata out of the proposal.
 
-Every creation uses [the browser publication preview](ISSUE-PUBLICATION-PREVIEW.md). An existing issue title or body replacement uses the same browser preview. Labels, state, and relationships that do not replace title or body use an exact concise chat summary. Changed outbound content or materially changed local or GitHub state invalidates approval.
+Use the configured tracker for [validation](../issue/SKILL.md#validate-the-issue) and [preview and approval](../issue/SKILL.md#preview-and-approval). Prepare and approve outside the project lock. When a calling workflow has already completed these steps, continue with its approved proposal.
 
-Immediately before mutation, acquire the project lock, re-read local records and baselines, and re-fetch GitHub. Retain the lock through remote mutation, local reconciliation, and optional Git history. If a process stops after a remote call with no durable result, fetch GitHub and ask rather than blindly retrying creation.
+### Apply approved changes
+
+Acquire the lock before writing. Re-read local records and baselines, and refresh GitHub state when applicable. If fresh approval is needed, release the lock first. Otherwise [publish and verify](../issue/SKILL.md#publish) under the lock, retaining it through reconciliation and optional Git history. If a remote call's outcome is unknown, fetch GitHub and resolve any ambiguity with the user before retrying.
 
 ## Published records and proposals
 

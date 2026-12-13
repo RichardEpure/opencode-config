@@ -34,7 +34,7 @@ For each proposed issue establish its natural title, deliverable, relevant curre
 
 Inspect every pair on the same frontier for contract or mutation overlap. Merge, sequence, or establish a seam until each frontier is safe for parallel work. Check every proposed code issue with no children against the one-reviewable-PR rule in [CONTRACT.md](CONTRACT.md). When an issue is likely to produce several thousand changed lines or combine too many concepts, split it into smaller complete outcomes or make it a parent with smaller child issues. Treat line count as a warning, not a fixed limit. Use expand-migrate-contract ordering for a wide mechanical change that cannot remain working as one vertical slice. Validate that every dependency graph is acyclic and that each task fits one fresh session.
 
-Keep issue bodies natural. Follow repository templates and examples. Native tracker relationships carry parentage and blockers; mention an exceptional source or prerequisite in prose only when the issue would otherwise be ambiguous.
+Native tracker relationships carry parentage and blockers; mention an exceptional source or prerequisite in prose only when the issue would otherwise be ambiguous.
 
 Completion criterion: every retained criterion is owned, every edge is necessary, and every frontier is independently executable.
 
@@ -64,18 +64,18 @@ Completion criterion: every integration parent being decomposed now has one feas
 
 ## 6. Preview and publish
 
-Show one numbered batch preview containing:
+Prepare each [issue preview](../issue/SKILL.md#preview-and-approval) and combine them into one numbered batch in chat. Show shared details once and use preview numbers for relationships between new issues. Include these decomposition details alongside the issues:
 
 - Source creation or preserved source identity.
 - Source disposition: integration parent, umbrella, or superseded.
-- For each task or integration parent, a concise summary alongside its exact publishable title, summarized acceptance evidence, result kind, labels, attachments, parentage, dependencies, and other non-body tracker fields. Put its exact body only in the shared browser preview required by [CONTRACT.md](CONTRACT.md).
+- The result kind for each task.
 - Blocking edges and parallel frontiers.
 - For an integration parent, the selected delivery topology and concise rationale. Show the destination and integration branch for integration-branch delivery; show the destination trunk and ordered bottom-to-top task chain for linear-stack delivery; otherwise show evidence-only status.
 - Existing artefacts to reuse and every tracker, branch, comment, closure, and external-record mutation.
 
-Ask about granularity, missing scope, false independence, blocking edges, and source disposition. When remote issue creation is proposed, ask explicitly whether the complete chat and browser batch is okay to publish. If the user requests changes, revise the proposal and replace the entire preview, including unchanged issues, before asking again. Immediately before mutation, re-fetch source, hierarchy, dependencies, branches, destination revision, repository visibility, and external records. A material change invalidates the preview and requires a fresh complete preview and approval.
+Ask about granularity, missing scope, false independence, blocking edges, and source disposition. Obtain explicit approval for the complete batch in chat. Immediately before mutation, re-fetch source, hierarchy, dependencies, branches, destination revision, repository visibility, and external records. If the proposal or material state changed, present the full revised batch for fresh approval.
 
-One explicit approval authorises only the listed issue, relationship, dependency, delivery-topology, integration-branch, natural-comment, source-closure, and external-record mutations. Follow [TRACKERS.md](TRACKERS.md). Create blockers before dependants where the tracker supports dependency arguments at creation. On partial failure, re-fetch actual results and resume without duplicating successful artefacts.
+One explicit approval authorises only the listed issue, relationship, dependency, delivery-topology, integration-branch, natural-comment, source-closure, and external-record mutations. Follow [TRACKERS.md](TRACKERS.md). Create prerequisites first, map preview numbers to returned issue IDs and verify the resulting relationships. On partial failure, re-fetch actual results and resume without duplicating successful artefacts.
 
 Preserve issue bodies unless the approved batch canonicalises material decisions as described above. For integration-branch delivery, add one natural GitHub comment or external coordination note naming the integration branch and saying that unblocked tasks may be worked independently; include no revision in the public comment. For linear-stack delivery, state naturally that the named tasks form an ordered GitHub PR stack rooted at the destination and list them bottom to top. For evidence-only work, state naturally that tasks produce independently verifiable outcomes without a repository delivery topology. Create no workflow labels or project states unless repository policy defines them.
 

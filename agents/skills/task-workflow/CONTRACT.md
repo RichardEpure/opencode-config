@@ -11,9 +11,7 @@ The workflow uses four internal roles while published issues remain ordinary rep
 
 The source may remain an integration parent, remain as an umbrella, or close as superseded by independent integration parents. Native parent and dependency relationships carry orchestration when the relationship remains meaningful. Material discussion that changes a contract must be incorporated using repository conventions or captured in an approved durable source linked from it.
 
-Repository instructions, contribution guidance, issue and PR templates, configured project workflow, and established examples override this workflow's presentation defaults. Use the fewest words that preserve the complete contract. Write in plain language a project newcomer can understand, and explain necessary project-specific terms. Focus on the desired outcome, boundaries, and acceptance evidence. Do not invent or freeze exact numbers, dimensions, thresholds, versions, or implementation choices likely to change during implementation; include them only when an explicit requirement or accepted decision fixes them. Add headings or checklists only when they improve the issue or the repository expects them. Keep internal workflow roles and generated orchestration manifests out of published issue bodies.
-
-Issue bodies never contain private project-memory content, secrets, credentials, unnecessary personal data, private local filesystem paths, or hidden workflow metadata. Inspect repository visibility before publication.
+For new or revised issue text, follow the issue skill from [Establish the request](../issue/SKILL.md#establish-the-request) through [Finalise the wording](../issue/SKILL.md#finalise-the-wording). Supply the agreed outcome, boundaries and conditions for completion. Keep internal roles, coordination fields and private context in workflow records.
 
 Public issue comments use natural issue and branch references and omit commit SHAs. Recover revision evidence from active external project memory or durable Git and PR history instead.
 
@@ -23,7 +21,7 @@ When proposing new commits, including checkpoints and integration corrections, l
 
 Before proposing PR creation or a title or description edit, load the [pull-request skill](../pull-request/SKILL.md). Include its exact preview in the applicable approval decision for each affected request, including drafts, parent PRs and stack layers. Keep this workflow's branch, issue-linking and publication rules. Use the same decision for the displayed text and actions.
 
-Before creating any issue on GitHub or another remote tracker, follow the shared [remote issue publication preview](../project-memory/ISSUE-PUBLICATION-PREVIEW.md) for one complete batch. Use the same browser preview before replacing an existing issue title or body; metadata-only changes use an exact concise chat preview. For each issue, keep chat to its summary, exact outbound title, labels, attachments, parentage, dependencies, and other non-body fields; show the exact body only in the browser. Ask explicitly whether the complete chat and browser batch is okay to publish. Changed content or materially changed tracker state requires a fresh preview. A request to decompose, correct, or publish work authorises preparation, not unseen remote mutation.
+Use the selected tracker to [validate each issue](../issue/SKILL.md#validate-the-issue) and include its [preview](../issue/SKILL.md#preview-and-approval) in the applicable workflow decision. [Publish and verify](../issue/SKILL.md#publish) each approved change in dependency order using [TRACKERS.md](TRACKERS.md).
 
 ## Fresh sessions
 
