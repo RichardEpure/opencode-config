@@ -21,12 +21,12 @@ Use the [identity and activation rules](../project-memory/MEMORY-FORMAT.md#ident
 
 Follow ordinary `project-memory` normalization for an existing opted-in match rather than reinitializing it. An independent clone with the same normalized identity remote shares the existing memory: add its path and resolved common directory to that registration.
 
-When an active registration already covers the current path and Git common directory, report it and stop after any separately requested orientation refresh. When it matches by identity remote but needs the current clone registered, use this branch instead of continuing setup:
+When an active registration already covers the current path and Git common directory, report it and stop. When it matches by identity remote but needs the current clone registered, use this branch instead of continuing setup:
 
-1. Preview only the registration mutation: the current repository path and resolved Git common directory to be added. Do not reselect history or tracker settings, import records, initialize files, or survey orientation records. A previously requested post-registration orientation refresh may be noted without previewing its content.
+1. Preview only the registration mutation: the current repository path and resolved Git common directory to be added. Do not reselect history or tracker settings, import records, initialize files, or survey orientation records.
 2. After approval, acquire the existing project's lock for `Project.md`, re-read its identity, and stop if the remote or metadata changed incompatibly.
 3. Add the normalized path and common directory without removing prior registrations, verify `Project.md`, attempt routine history under the lock, then release it.
-4. Re-read `Index.md` and add its Active row only if missing. Run a separately requested `refresh-understanding` operation after releasing the registration lock, then report the shared memory path and stop; do not run the remaining initialization sections.
+4. Re-read `Index.md` and add its Active row only if missing. Report the shared memory path and stop; do not run the remaining initialization sections.
 
 ## 3. Route existing material
 
@@ -36,7 +36,7 @@ Identify prior AI-continuity files such as `CONTEXT.md`, private ADR collections
 
 When no repository documentation convention exists, create no repository docs.
 
-Codebase orientation is lazy and follows the project-memory [codebase-understanding contract](../project-memory/CODEBASE-UNDERSTANDING.md). Do not survey or generate it during ordinary setup. When the user explicitly requests setup and orientation together, note the orientation refresh as a separate post-activation operation without surveying its content during setup.
+Codebase orientation follows the project-memory [codebase-understanding contract](../project-memory/CODEBASE-UNDERSTANDING.md). Do not survey or generate it during setup.
 
 ## 4. Choose optional features
 
@@ -49,7 +49,7 @@ Ask whether issue tracking should be enabled. If disabled, omit `tracker` and do
 
 ## 5. Preview
 
-Show project identity, destination, root, selected history provider, optional tracker mode, initial files, imports, whether a separately requested post-activation orientation refresh will follow, and unresolved ambiguities. Proceed only after explicit confirmation.
+Show project identity, destination, root, selected history provider, optional tracker mode, initial files, imports, and unresolved ambiguities. Proceed only after explicit confirmation.
 
 ## 6. Create and activate
 
@@ -60,8 +60,6 @@ Show project identity, destination, root, selected history provider, optional tr
 5. For Git history, initialize the immediate project-memory repository, exclude `/.history/`, and attempt `memory: initialize` while retaining the lock. Warn and continue if it fails. OneDrive requires no action.
 6. Release the lock. Re-read `Index.md`, then add or reconcile one Active row without overwriting a competing change.
 
-After successful activation and lock release, run a separately requested orientation operation through `refresh-understanding`. It uses its own stable read and project lock; it is never part of the atomic setup write.
-
 If setup fails before any memory write, release the lock. If it fails after a partial write, leave the lock and report affected paths for explicit recovery. A partially initialized directory alone does not establish opt-in.
 
-Finish with the active path, imported records, optional tracker, history provider, any orientation outcome, source deletion candidates, and unresolved questions.
+Finish with the active path, imported records, optional tracker, history provider, source deletion candidates, and unresolved questions.

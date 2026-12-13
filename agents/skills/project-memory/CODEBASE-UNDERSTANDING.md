@@ -133,7 +133,7 @@ Ordinary project-memory reconciliation revisits architectural claims when implem
 
 Use evidence already gathered during the task. Reverify only affected records and preserve unaffected compliant files byte-for-byte. Update `Orientation.md` when its system shape, links, reading order, coverage, freshness summary, or format needs correction. A non-structural code change requires no architectural refresh.
 
-If a relevant claim cannot be checked cheaply, set the affected record to `needs-review`, explain the exact gap, and leave comprehensive revalidation for the refresh-understanding workflow. Path intersection is evidence, not proof: inspect new or renamed entry points, lifecycles, data ownership, and major configuration when they could introduce uncovered understanding. When an existing orientation layer is present and current work establishes a warranted module, critical flow, lifecycle, data model, or deployment record, create it and update `Orientation.md`; do not bootstrap an absent orientation layer incidentally.
+If a relevant claim cannot be checked cheaply, set the affected record to `needs-review` and explain the exact gap. Path intersection is evidence, not proof: inspect new or renamed entry points, lifecycles, data ownership, and major configuration when they could introduce uncovered understanding. When an existing orientation layer is present and current work establishes a warranted module, critical flow, lifecycle, data model, or deployment record, create it and update `Orientation.md`; do not bootstrap an absent orientation layer incidentally.
 
 Remove a record only when deletion, absorption, or replacement is established. Otherwise retain it as `needs-review`. Rewrite current understanding rather than appending a change diary.
 

@@ -42,7 +42,7 @@ Report contradictions instead of silently choosing a source.
 
 ## Codebase understanding
 
-Follow the [codebase-understanding contract](CODEBASE-UNDERSTANDING.md) when `Orientation.md` or one of its typed explanation records is relevant. A request to map, relearn, present, or comprehensively refresh the codebase uses the `refresh-understanding` skill. Do not create broad orientation material incidentally.
+Follow the [codebase-understanding contract](CODEBASE-UNDERSTANDING.md) when `Orientation.md` or one of its typed explanation records is relevant. Do not create broad orientation material incidentally.
 
 During ordinary work, reconcile architectural claims when the implemented outcome changes module responsibility, interface, invariants, dependency direction, entry points, lifecycle, data ownership, a critical flow, deployment topology, or orientation links. This includes creating any newly warranted typed record established by current work, but never bootstrapping an absent layer incidentally. Use evidence already gathered during the task, preserve unaffected compliant records byte-for-byte, and mark an uncertain affected record `needs-review` rather than launching a broad survey.
 
