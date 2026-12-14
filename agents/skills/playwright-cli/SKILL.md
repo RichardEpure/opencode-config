@@ -6,6 +6,8 @@ allowed-tools: Bash(playwright-cli:*) Bash(npx:*) Bash(npm:*)
 
 # Browser Automation with playwright-cli
 
+Modified from Microsoft's original Playwright CLI skill.
+
 ## Frontend verification loop
 
 After a user-visible frontend change:
