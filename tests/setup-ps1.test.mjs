@@ -111,7 +111,7 @@ function scenario(name, body, target = "opencode") {
   test(name, { skip: process.platform !== "win32" }, async (t) => {
     const temporary = await mkdtemp(path.join(tmpdir(), "setup-ps1-test-"))
     t.after(() => rm(temporary, { recursive: true, force: true }))
-    for (const file of ["codex/config.toml", "codex/hooks.json", "opencode/windows.jsonc", "opencode/cli.json"]) {
+    for (const file of ["codex/config.toml", "codex/hooks.json", "opencode/opencode.json", "opencode/cli.json"]) {
       const destination = path.join(temporary, "source", file)
       await mkdir(path.dirname(destination), { recursive: true })
       await copyFile(path.join(repository, file), destination)
@@ -141,7 +141,7 @@ function scenario(name, body, target = "opencode") {
 
 for (const target of ["opencode", "codex"]) {
   scenario(`PowerShell ${target}: deployment, rerun, isolation and preservation`, String.raw`
-$templates = @([IO.File]::ReadAllText("$Root/codex/config.toml"), [IO.File]::ReadAllText("$Root/codex/hooks.json"), [IO.File]::ReadAllText("$Root/opencode/windows.jsonc"))
+$templates = @([IO.File]::ReadAllText("$Root/codex/config.toml"), [IO.File]::ReadAllText("$Root/codex/hooks.json"), [IO.File]::ReadAllText("$Root/opencode/opencode.json"))
 foreach ($destination in $destinations) {
     foreach ($file in @('auth.json', 'sessions/one', 'local.txt', 'old.pre-agent-harness/sentinel',
         '.opencode-config-managed', '.agent-harness-config-managed', '.agent-harness-hooks-managed')) { Put "$destination/$file" 'unrelated' }
@@ -154,7 +154,7 @@ if ($realSymlinks) {
     New-Item -ItemType SymbolicLink -Path "$AgentsTarget/.skill-lock.json" -Target "$temporary/missing-file" | Out-Null
 }
 Invoke-Setup
-$generatedFiles = if ($hostName -eq 'opencode') { @("$OpenCodeTarget/opencode.jsonc", "$OpenCodeTarget/cli.json") } else { @("$CodexTarget/config.toml", "$CodexTarget/hooks.json") }
+$generatedFiles = if ($hostName -eq 'opencode') { @("$OpenCodeTarget/opencode.json", "$OpenCodeTarget/cli.json") } else { @("$CodexTarget/config.toml", "$CodexTarget/hooks.json") }
 $first = @($generatedFiles | ForEach-Object { [IO.File]::ReadAllText($_) })
 Invoke-Setup
 for ($i = 0; $i -lt $generatedFiles.Count; $i++) { Text $generatedFiles[$i] $first[$i] }
@@ -170,12 +170,12 @@ Text "$HarnessTarget/project-memory.mjs" 'shared/project-memory.mjs'
 foreach ($asset in @('skills', '.skill-lock.json', '.gitignore')) { Check ((Get-Item "$AgentsTarget/$asset" -Force).LinkType) "Missing agents link: $asset" }
 Check (-not (Test-Path "$AgentsTarget/unowned.txt")) 'Unowned source deployed'
 if ($hostName -eq 'opencode') {
-    $config = [IO.File]::ReadAllText("$OpenCodeTarget/opencode.jsonc") | ConvertFrom-Json
+    $config = [IO.File]::ReadAllText("$OpenCodeTarget/opencode.json") | ConvertFrom-Json
     Check ($config.mcp.servers.aseprite.cwd -eq '{file:../agent-harness/aseprite-mcp-root}') 'Wrong Aseprite cwd'
     Check $config.mcp.servers.aseprite.disabled 'Aseprite must remain disabled by default'
     Check $config.mcp.servers.'godot-ai'.disabled 'Godot must remain disabled by default'
     foreach ($asset in @('AGENTS.md', 'agents', 'plugins')) { Check ((Get-Item "$OpenCodeTarget/$asset").LinkType) "Missing OpenCode link: $asset" }
-    Check (-not (Test-Path "$OpenCodeTarget/opencode.json")) 'Conflicting OpenCode config remains'
+    Check (-not (Test-Path "$OpenCodeTarget/opencode.jsonc")) 'Conflicting OpenCode config remains'
     Text "$CodexTarget/config.toml/nested/old" 'old'
 } else {
     foreach ($asset in @('AGENTS.md', 'agents', 'hooks')) { Check ((Get-Item "$CodexTarget/$asset").LinkType) "Missing Codex link: $asset" }
@@ -193,7 +193,7 @@ Check (@(Get-ChildItem $HOME -Recurse -Force -Filter '*.tmp').Count -eq 0) 'Temp
 Check (@(Get-ChildItem $HOME -Recurse -Force -Filter '*pre-agent-harness*').Count -eq 4) 'Created backups'
 Text "$Root/codex/config.toml" $templates[0]
 Text "$Root/codex/hooks.json" $templates[1]
-Text "$Root/opencode/windows.jsonc" $templates[2]
+Text "$Root/opencode/opencode.json" $templates[2]
 `, target)
 
   scenario(`PowerShell ${target}: required memory retries blanks and invalid paths, without hardcoded defaults`, String.raw`
@@ -245,7 +245,7 @@ function Read-Host([string]$Prompt) { return $answers.Dequeue() }
 Invoke-Setup
 Check ($answers.Count -eq 0) 'Missing prompts'
 if ($hostName -eq 'opencode') {
-    $config = [IO.File]::ReadAllText("$OpenCodeTarget/opencode.jsonc") | ConvertFrom-Json -AsHashtable
+    $config = [IO.File]::ReadAllText("$OpenCodeTarget/opencode.json") | ConvertFrom-Json -AsHashtable
     Check (-not $config['mcp']['servers'].Contains('aseprite')) 'Skipped Aseprite remains configured'
     Check $config['mcp']['servers']['godot-ai']['disabled'] 'Godot configuration was lost'
 } else {
@@ -304,7 +304,7 @@ Check ($installers.Count -eq 0) 'Dot-sourcing setup unexpectedly installed a har
   scenario(`PowerShell ${target} then the other harness: optional MCP and shared deployment isolation`, String.raw`
 $other = if ($hostName -eq 'opencode') { 'codex' } else { 'opencode' }
 $repository = Split-Path -Parent (Split-Path -Parent $env:SETUP_SCRIPT)
-$firstConfig = if ($hostName -eq 'opencode') { "$OpenCodeTarget/opencode.jsonc" } else { "$CodexTarget/config.toml" }
+$firstConfig = if ($hostName -eq 'opencode') { "$OpenCodeTarget/opencode.json" } else { "$CodexTarget/config.toml" }
 foreach ($selected in @($hostName, $other, $hostName)) {
     $selectedAst = [Management.Automation.Language.Parser]::ParseFile("$repository/$selected/setup.ps1", [ref]$tokens, [ref]$errors)
     $functions = $selectedAst.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] }, $false)

@@ -171,6 +171,8 @@ const config = JSON.parse(process.argv[2]);
 assert.equal(config.mcp.servers.aseprite.cwd, '{file:../agent-harness/aseprite-mcp-root}');
 assert.equal(config.mcp.servers.aseprite.disabled, true);
 assert.equal(config.permission['aseprite_*'], 'deny');
+assert.equal(config.mcp.servers['godot-ai'].disabled, true);
+assert.equal(config.permission['godot-ai_*'], 'deny');
 JS
 else
     for asset in AGENTS.md agents hooks; do [ "$(readlink "$codex_target/$asset")" = "$root/codex/$asset" ]; done
@@ -262,6 +264,7 @@ if [ "$target" = opencode ]; then
 import assert from 'node:assert/strict';
 const config = JSON.parse(process.argv[2]);
 assert.equal(config.mcp.servers.aseprite, undefined);
+assert.equal(config.mcp.servers['godot-ai'].disabled, true);
 assert.equal(config.agent.build.permission.task.godot, 'allow');
 JS
 else

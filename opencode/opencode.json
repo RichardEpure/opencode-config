@@ -21,11 +21,17 @@
           "catalog": 20000,
           "execution": 20000
         }
+      },
+      "godot-ai": {
+        "type": "remote",
+        "url": "http://127.0.0.1:8000/mcp",
+        "disabled": true
       }
     }
   },
   "permission": {
-    "aseprite_*": "deny"
+    "aseprite_*": "deny",
+    "godot-ai_*": "deny"
   },
   "agent": {
     "build": {

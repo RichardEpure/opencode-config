@@ -18,7 +18,9 @@ Setup prompts you for absolute paths. Press Enter to reuse a valid stored path w
 
 To skip Aseprite, type `skip` at either prompt. Pressing Enter when no stored path is shown also skips the integration. Skipping Aseprite preserves your stored paths and the other harness's configuration.
 
-After setting up Codex, review and trust the project-memory hook in `/hooks`.
+In OpenCode, the Godot and Aseprite MCP servers are disabled by default. Use `/mcps` to connect when you need them.
+
+In Codex, review and trust the project-memory hook in `/hooks`.
 
 ## Deployment
 
@@ -26,7 +28,7 @@ Each script configures its own harness and the shared assets.
 
 | Destination                                   | Managed entries                                                                            |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `${XDG_CONFIG_HOME:-~/.config}/opencode`      | Generated platform config and merged `cli.json`; linked `AGENTS.md`, `agents/`, `plugins/` |
+| `${XDG_CONFIG_HOME:-~/.config}/opencode`      | Generated `opencode.json` and merged `cli.json`; linked `AGENTS.md`, `agents/`, `plugins/` |
 | `${CODEX_HOME:-~/.codex}`                     | Generated `config.toml`, `hooks.json`; linked `AGENTS.md`, `agents/`, `hooks/`             |
 | `~/.agents`                                   | Linked `skills/`, `.skill-lock.json`, `.gitignore`                                         |
 | `${XDG_CONFIG_HOME:-~/.config}/agent-harness` | Linked `project-memory.mjs`; stored machine paths                                          |

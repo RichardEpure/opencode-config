@@ -66,27 +66,24 @@ test("manual tasks retain workspace, review, and publication gates", async () =>
 })
 
 test("OpenCode retains only specialist roles and plan/build routing", async () => {
-  const windows = JSON.parse(await read("opencode/windows.jsonc"))
-  const portable = JSON.parse(await read("opencode/opencode.json"))
-  assert.equal(windows.mcp.servers.aseprite.cwd, "{file:../agent-harness/aseprite-mcp-root}")
-  assert.equal(windows.mcp.servers.aseprite.environment.ASEPRITE_PATH, "{file:../agent-harness/aseprite-executable}")
+  const config = JSON.parse(await read("opencode/opencode.json"))
+  assert.equal(config.mcp.servers.aseprite.cwd, "{file:../agent-harness/aseprite-mcp-root}")
+  assert.equal(config.mcp.servers.aseprite.environment.ASEPRITE_PATH, "{file:../agent-harness/aseprite-executable}")
   const roleFiles = (await readdir(path.join(root, "opencode", "agents"))).sort()
   assert.deepEqual(roleFiles, ["godot-inspect.md", "godot.md", "pixel-art-inspect.md", "pixel-art.md"])
 
-  for (const config of [windows, portable]) {
-    assert.deepEqual(config.agent.build.permission.task, {
-      "godot-inspect": "deny",
-      "pixel-art-inspect": "deny",
-      godot: "allow",
-      "pixel-art": "allow",
-    })
-    assert.deepEqual(config.agent.plan.permission.task, {
-      godot: "deny",
-      "pixel-art": "deny",
-      "godot-inspect": "allow",
-      "pixel-art-inspect": "allow",
-    })
-  }
+  assert.deepEqual(config.agent.build.permission.task, {
+    "godot-inspect": "deny",
+    "pixel-art-inspect": "deny",
+    godot: "allow",
+    "pixel-art": "allow",
+  })
+  assert.deepEqual(config.agent.plan.permission.task, {
+    godot: "deny",
+    "pixel-art": "deny",
+    "godot-inspect": "allow",
+    "pixel-art-inspect": "allow",
+  })
 })
 
 test("global instructions do not carry task-workflow dispatch rules", async () => {

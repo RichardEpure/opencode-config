@@ -33,7 +33,7 @@ function Install-OpenCodeIfMissing {
 }
 
 function Render-OpenCodeConfig([string[]]$AsepritePaths) {
-    $config = [IO.File]::ReadAllText((Join-Path $Root 'opencode/windows.jsonc')) | ConvertFrom-Json -AsHashtable
+    $config = [IO.File]::ReadAllText((Join-Path $Root 'opencode/opencode.json')) | ConvertFrom-Json -AsHashtable
     if ($AsepritePaths.Count -ne 2) { $config['mcp']['servers'].Remove('aseprite') }
     return "$($config | ConvertTo-Json -Depth 100)`n"
 }
@@ -63,11 +63,11 @@ function Invoke-Setup {
 
     Deploy-SharedAssets $memoryRoot $asepritePaths
     Set-Text (Join-Path $OpenCodeTarget 'cli.json') $openCodeCli
-    Set-Text (Join-Path $OpenCodeTarget 'opencode.jsonc') $openCodeConfig
+    Set-Text (Join-Path $OpenCodeTarget 'opencode.json') $openCodeConfig
     foreach ($asset in @('AGENTS.md', 'agents', 'plugins')) {
         New-ManagedLink (Join-Path $OpenCodeTarget $asset) (Join-Path $Root "opencode/$asset")
     }
-    Remove-OwnedEntry (Join-Path $OpenCodeTarget 'opencode.json')
+    Remove-OwnedEntry (Join-Path $OpenCodeTarget 'opencode.jsonc')
     Write-Host "OpenCode config is deployed from $Root"
     Write-Host 'If the project-memory root changed, rerun Codex setup to update its writable-root grant.'
     Write-Host 'Run opencode service restart after setup, then reopen OpenCode.'
