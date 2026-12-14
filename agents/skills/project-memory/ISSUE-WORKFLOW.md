@@ -38,12 +38,12 @@ The exact proposed GitHub issue body.
 
 ## Memory Context
 
-Optional private rationale and links that are never published.
+Optional private rationale and relative links to relevant specifications and decisions.
 ```
 
 ## Issue authoring
 
-For new or explicitly revised text, follow the issue skill from [Establish the request](../issue/SKILL.md#establish-the-request) through [Finalise the wording](../issue/SKILL.md#finalise-the-wording). Store the resulting title and body in the record above. Use existing drafts verbatim during publication and sync.
+Check the [issue and task references](ARTIFACT-ROUTING.md#issue-and-task-references) before drafting or revising an issue. Follow the issue skill from [Establish the request](../issue/SKILL.md#establish-the-request) through [Finalise the wording](../issue/SKILL.md#finalise-the-wording). Store the resulting title and body in the record above. Use existing drafts verbatim during publication and sync.
 
 ## Import from GitHub
 

@@ -27,7 +27,7 @@ Use the selected tracker to [validate each issue](../issue/SKILL.md#validate-the
 
 Decompose one source by one level per operation. An umbrella or superseded source yields integration parents; a selected integration parent yields tasks. Leave each new parent's implementation investigation, task graph and delivery choice for its own decomposition. The user chooses which source to decompose next and when. Approval of one batch never authorises another.
 
-Each parent must stand on its own: record its outcome, boundaries, acceptance evidence, prerequisites and links to shared decisions. When continuing work, recover those facts and any enclosing criteria from durable sources and verify them against the current implementation and blocker results.
+Each parent must stand on its own: record its outcome, boundaries, acceptance evidence and prerequisites. Link shared specifications and decisions according to the [issue and task reference rules](../project-memory/ARTIFACT-ROUTING.md#issue-and-task-references). When continuing work, recover those facts and any enclosing criteria from durable sources and verify them against the current implementation and blocker results.
 
 A task is fresh-session ready when a new agent can recover its complete contract from durable sources without prior conversation. To start or resume work on a selected task, load:
 
@@ -35,7 +35,7 @@ A task is fresh-session ready when a new agent can recover its complete contract
 2. The task body as its task-specific contract.
 3. The integration-parent body and its natural coordination comment or external coordination record, including the approved delivery topology.
 4. Completed blockers' merged code or repository-backed evidence, verified external evidence, or, only for provisional work, the one remaining blocker's issue and selected PR at its verified head.
-5. Approved durable decisions linked from the parent or task and relevant project memory when active.
+5. Agreed specifications and decisions referenced by the parent or task, including private links in the issue's memory context and parent workstream when memory is active.
 6. The current required integration base or linear-stack state and configured test or review conventions when repository changes exist.
 
 Load exceptional sources linked naturally from the task. Avoid unrelated siblings and old discussion unless a contradiction requires them.
