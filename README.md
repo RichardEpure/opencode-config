@@ -7,24 +7,22 @@
 | OpenCode | `.\opencode\setup.ps1` | `bash opencode/setup.sh` |
 | Codex    | `.\codex\setup.ps1`    | `bash codex/setup.sh`    |
 
-- **Windows:** elevated PowerShell 7.
-- **Node.js:** required for Codex hooks and Bash OpenCode setup when merging existing CLI preferences.
+On Windows, run PowerShell 7 as administrator.
 
-Setup does not install Node.js or MCP dependencies.
+Codex hooks require Node.js. The OpenCode Bash script also needs Node.js to merge existing CLI preferences. Setup doesn't install Node.js or MCP dependencies.
 
-Setup always prompts for paths:
+Setup prompts you for absolute paths. Press Enter to reuse a valid stored path when the prompt shows one.
 
-- **Project memory:** an existing absolute directory without symlinks/junctions. Blank reuses a valid stored root; otherwise a path is required.
-- **Aseprite:** optional MCP directory and executable. Blank reuses a valid stored path, or skips when none exists; `skip` always skips the integration. Skipping either path omits Aseprite without erasing stored paths or changing the other harness's configuration.
+- **Project memory (required):** Enter the path to an existing directory. The path must not contain symlinks or junctions.
+- **Aseprite (optional):** Enter the path to the MCP server directory, then the path to the Aseprite executable. The integration requires both paths.
 
-After setup:
+To skip Aseprite, type `skip` at either prompt. Pressing Enter when no stored path is shown also skips the integration. Skipping Aseprite preserves your stored paths and the other harness's configuration.
 
-- **OpenCode:** run `opencode service restart`, then reopen the client.
-- **Codex:** restart, then review/trust the project-memory hook in `/hooks`.
+After setting up Codex, review and trust the project-memory hook in `/hooks`.
 
 ## Deployment
 
-Each script configures only its harness plus shared assets.
+Each script configures its own harness and the shared assets.
 
 | Destination                                   | Managed entries                                                                            |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -33,4 +31,4 @@ Each script configures only its harness plus shared assets.
 | `~/.agents`                                   | Linked `skills/`, `.skill-lock.json`, `.gitignore`                                         |
 | `${XDG_CONFIG_HOME:-~/.config}/agent-harness` | Linked `project-memory.mjs`; stored machine paths                                          |
 
-**Managed entries are overwritten without backups.**
+**Setup overwrites managed entries without making backups.**
