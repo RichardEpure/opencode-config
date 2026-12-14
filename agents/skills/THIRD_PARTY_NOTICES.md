@@ -4,7 +4,6 @@
 
 The following skills come from [mattpocock/skills](https://github.com/mattpocock/skills):
 
-- `code-review`
 - `codebase-design`
 - `diagnosing-bugs`
 - `domain-modeling`

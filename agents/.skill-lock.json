@@ -41,16 +41,6 @@
       "installedAt": "2026-05-15T23:06:46.727Z",
       "updatedAt": "2026-12-13T17:46:24.864Z"
     },
-    "code-review": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "skillPath": "skills/engineering/code-review/SKILL.md",
-      "skillFolderHash": "6d6cf9478ad19b95ad74071570d8298edc748fcc",
-      "pluginName": "mattpocock-skills",
-      "installedAt": "2026-08-01T16:35:42.338Z",
-      "updatedAt": "2026-12-13T17:46:24.864Z"
-    },
     "codebase-design": {
       "source": "mattpocock/skills",
       "sourceType": "github",
