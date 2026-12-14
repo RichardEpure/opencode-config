@@ -10,7 +10,7 @@ Use only for active external memory. Follow ordinary [project memory](../project
 ## Classify the reversal
 
 - **Implementation reversal:** verify or revert repository work first, then reconcile memory to implemented reality.
-- **Semantic reversal:** replace accepted intent through a new decision and supersession links.
+- **Semantic reversal:** update the affected documentation or workstream and apply the [decision rules](../project-memory/MEMORY-FORMAT.md#decisions) to numbered records.
 - **Physical recovery:** inspect or restore an older memory-file version through the selected history provider.
 
 When the current conversation identifies the requested result clearly, act without another confirmation. Ask one narrow question when multiple outcomes are plausible.
@@ -19,6 +19,6 @@ Prefer conversation, repository diff, and executable state over physical history
 
 For physical recovery, list and diff available versions before mutation. A direct history request authorizes scoped inspection. After the user identifies the version, acquire the project lock, revalidate current and selected bytes, write locally, reconcile linked records, verify, attempt Git history when selected, and release. OneDrive restoration uses read-only Graph lookup and ordinary local synchronization.
 
-When restored bytes include `Orientation.md` or a typed codebase explanation, follow the [codebase-understanding contract](../project-memory/CODEBASE-UNDERSTANDING.md). Compare its recorded source evidence with the current repository and leave it `needs-review` until current correctness is established; restoring old bytes never makes their old freshness claim current.
+Check restored requirements and decisions against current agreements and implementation evidence. Report discrepancies and verify affected references, including supersession links.
 
 Finish with resulting repository and memory state, restored or reconciled files, verification, unavailable versions, and Git warnings.

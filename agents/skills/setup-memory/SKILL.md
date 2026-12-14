@@ -23,7 +23,7 @@ Follow ordinary `project-memory` normalization for an existing opted-in match ra
 
 When an active registration already covers the current path and Git common directory, report it and stop. When it matches by identity remote but needs the current clone registered, use this branch instead of continuing setup:
 
-1. Preview only the registration mutation: the current repository path and resolved Git common directory to be added. Do not reselect history or tracker settings, import records, initialize files, or survey orientation records.
+1. Preview only the registration mutation: the current repository path and resolved Git common directory to be added.
 2. After approval, acquire the existing project's lock for `Project.md`, re-read its identity, and stop if the remote or metadata changed incompatibly.
 3. Add the normalized path and common directory without removing prior registrations, verify `Project.md`, attempt routine history under the lock, then release it.
 4. Re-read `Index.md` and add its Active row only if missing. Report the shared memory path and stop; do not run the remaining initialization sections.
@@ -34,9 +34,7 @@ Inspect repository instructions and existing documentation conventions. Maintain
 
 Identify prior AI-continuity files such as `CONTEXT.md`, private ADR collections, research, plans, or local issue records. Present import candidates and ask which to import. Imported content becomes self-contained external memory, preserves useful evidence, omits secrets and cheap repository facts, and leaves source files untouched. Report selected source files that are safe for the user to delete; never delete them during setup.
 
-When no repository documentation convention exists, create no repository docs.
-
-Codebase orientation follows the project-memory [codebase-understanding contract](../project-memory/CODEBASE-UNDERSTANDING.md). Do not survey or generate it during setup.
+Place imported private specifications in `Docs/` and numbered decisions in `Docs/Decisions/`. Preserve links between imported records. Follow the [prose guidelines](../project-memory/MEMORY-FORMAT.md#editing-prose) for newly written summaries.
 
 ## 4. Choose optional features
 

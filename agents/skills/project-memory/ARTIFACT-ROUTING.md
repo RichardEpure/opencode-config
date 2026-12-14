@@ -6,7 +6,7 @@ Use this contract when project memory or its task workflow creates or updates du
 
 1. Code, configuration, tests, and current external systems own implemented facts.
 2. Existing maintained repository documentation owns the product, API, architecture, or contribution contract it documents.
-3. Active external project memory owns AI-maintained continuity: private intent, accepted rationale, terminology, research, explanations, plans, and work state.
+3. Active external project memory holds private specifications, decisions, terminology, research, plans and work state.
 4. The configured tracker owns issue contracts and operational issue state. When active memory has no `tracker` configuration, issue-producing workflows stop rather than creating a repository-local tracker.
 5. Temporary reasoning and handoffs use an owner-only OS-temporary location and are not canonical records.
 
@@ -16,9 +16,11 @@ Project-memory reconciliation does not create or edit repository documentation b
 
 Ordinary requested repository work maintains existing documentation when the implemented change makes it stale. Existing documentation establishes the project's location and style. An agent may suggest a new document that follows that convention, but creates it only as part of requested repository work or after user approval.
 
-When a repository ADR or other maintained document covers an external-memory decision, keep a short external decision record that links to it and stores only supplementary private or AI-specific context. Do not maintain two complete writable copies.
+When a maintained repository document or ADR covers a topic, reference its repository path or stable URL in memory and keep only supplementary context there.
 
-Private human-oriented codebase understanding may summarize implemented relationships when reconstructing them from source is cognitively expensive. It remains a source-anchored orientation cache: maintained repository architecture documentation governs what it documents, and external memory links to or supplements that material instead of copying it. Cheap inventories and generated restatements of source stay out of both destinations.
+## Issue and task references
+
+Link local issues and workstreams to relevant [specifications](MEMORY-FORMAT.md#documentation) and [decisions](MEMORY-FORMAT.md#decisions). Keep private references in `## Memory Context` or the workstream. Give published issues enough context to understand the deliverable and verify acceptance using only material available to their readers.
 
 ## Agent ownership
 

@@ -1,6 +1,6 @@
 # Memory Format
 
-Create only records with durable knowledge or useful context for unfinished work. Use standard Markdown links and YAML frontmatter for machine-read metadata. Codebase-understanding records may use fenced Mermaid with a textual fallback as defined by their shared contract.
+Create records for durable knowledge and useful context for unfinished work. Use standard Markdown links and YAML frontmatter for machine-read metadata.
 
 ## Layout
 
@@ -10,17 +10,18 @@ Create only records with durable knowledge or useful context for unfinished work
   <repository-name>/
     Project.md
     State.md
-    Orientation.md
     Glossary.md
-    Decisions/
+    Docs/
+      Decisions/
+        0001-use-postgres.md
+      <topic>.md
+    Research/
     Work/
       <workstream>.md
     Issues/
       Drafts/
       Published/
       Baselines/
-    Research/
-    Explanations/
     Archive/
       Issues/
       Work/
@@ -29,7 +30,7 @@ Create only records with durable knowledge or useful context for unfinished work
       lock
 ```
 
-`Project.md` and `State.md` are created by `setup-memory`. Everything else, including `Orientation.md`, is lazy. `Issues/` exists only when `Project.md` configures a tracker.
+`setup-memory` creates `Project.md` and `State.md`. Create other project records and directories as needed. `Issues/` requires a configured tracker.
 
 `.history/lock` is operational metadata governed by [CONCURRENCY.md](CONCURRENCY.md). It is excluded from Git history and is never linked or treated as project knowledge. A Git history provider also creates a `.git/` directory in the immediate project-memory directory.
 
@@ -104,25 +105,27 @@ Keep root state to one screen. It is a router containing:
 
 Small tasks may keep their objective, current position, useful findings, and next action here instead of creating a workstream. Rewrite stale entries and remove completed progress that no longer affects the next action. Do not append a progress diary or duplicate workstream plans.
 
-## Codebase understanding
+## Documentation
 
-`Orientation.md` is the optional human entry point to implemented codebase structure. Typed records under `Explanations/` cover major modules, critical flows, genuine lifecycles, logical data ownership, and deployment topology. Follow the shared [codebase-understanding contract](CODEBASE-UNDERSTANDING.md) for metadata, naming, source anchors, inline Mermaid, freshness, manual-edit preservation, and delta reconciliation.
+Use `Docs/<topic>.md` when a discussion or implementation establishes requirements, rules, designs or behaviour that future issues and tasks can reference together. Give the topic a stable path. Organise related topics into subdirectories as they grow.
 
-Keep this material selective. It stores expensive-to-reconstruct relationships and change guidance, not generated file trees, function catalogues, physical schemas, or a duplicate of maintained repository documentation.
+Describe the current agreement, including examples and edge cases where useful. Identify which parts are implemented and which are planned when they differ. Link supporting decisions, research and maintained repository documentation. A fenced Mermaid diagram can illustrate a relationship; explain the point in the surrounding text.
+
+Update the affected sections when an agreement or implementation changes. Preserve compatible human edits. Check claims about current behaviour against the implementation and flag any unresolved discrepancy.
 
 ## Questions and glossary
 
-Keep unresolved project-wide choices or evidence gaps in root state and workstream-specific questions in their workstream record. Before removing a resolved question, route a durable answer to the relevant decision, research, explanation, charter, or workstream.
+Keep unresolved project-wide choices or evidence gaps in root state and workstream-specific questions in their workstream record. Before removing a resolved question, record the answer in the relevant document, decision, research, charter or workstream.
 
 `Glossary.md` contains only project-specific canonical terms, tight definitions, and useful avoided synonyms. Existing repository domain documentation remains authoritative for what it documents; link to it instead of copying it.
 
 ## Decisions
 
-Use sequential names such as `Decisions/0001-use-postgres.md`. Allocate the next number across the existing `Decisions/` directory.
+Record every accepted project decision. Capture smaller choices inline in the relevant document or workstream. Give a choice its own record when its rationale matters across tasks, reversing it would be costly, or a future reader could easily miss why it was made. This applies to product scope, business rules, user experience and engineering choices alike.
 
-A decision records an accepted consequential trade-off that is costly to reverse or surprising without context. Include context, decision, rationale, useful consequences, and evidence. Frontmatter contains `date` and `status`; valid statuses are `accepted` and `superseded`.
+Use sequential names such as `Docs/Decisions/0001-use-postgres.md`. Under the project lock, allocate the next number across existing decision records, including any awaiting relocation. Include `date` and `status` in frontmatter; valid statuses are `accepted` and `superseded`. Explain the context, choice and rationale. Include alternatives, consequences and evidence when useful.
 
-When a decision replaces another, the new record uses `supersedes`, the old record uses `superseded-by`, and both values are relative links. Keep both records in `Decisions/`. A repository ADR covering the same choice is linked as the maintained public record; external memory keeps only supplementary context.
+When a numbered decision replaces another, mark the old record `superseded`. Use `supersedes` on the new record and `superseded-by` on the old one, both with relative links. Keep both records in `Docs/Decisions/` and update the affected documentation.
 
 For a partial amendment, retain the older decision's accepted portions and add a prominent note identifying the replaced clause and linking to the amending decision. The newer decision links back and states the amendment's scope. Reading either record alone must reveal which guidance currently applies.
 
@@ -138,19 +141,21 @@ Use one kebab-case file at `Work/<workstream>.md` for a concurrent feature, inve
 - **Next steps:** the first unfinished action and any useful remaining strategy, including pending approvals or external operations awaiting local reconciliation
 - **Open questions:** unresolved choices or evidence gaps
 
-Distinguish verified local progress from results integrated into the destination branch. On resume, recheck the recorded source context and external state before relying on implementation or verification claims. Use links for detailed supporting research and explanations; avoid duplicating tracker state.
+Distinguish verified local progress from results integrated into the destination branch. On resume, recheck the recorded source context and external state before relying on implementation or verification claims. Link to applicable specifications, decisions, research and tracker records.
 
-When work completes, route generally reusable knowledge to its project collections. Reduce the workstream document to useful accepted scope, final verified outcome, and durable links; move it to `Archive/Work/<workstream>.md`. Update affected links and remove it from root state. Keep no unfinished next action on completed work.
+When work completes, move reusable findings and decisions into their project collections. Retain the accepted scope, task-specific decisions, final verified outcome and durable links in `Archive/Work/<workstream>.md`. Update affected links and remove the completed workstream from `Work/` and root state.
 
-## Research and explanations
+## Research
 
-Research records an expensive-to-recover question, conclusions, primary evidence, date or source version, uncertainty, and a recheck condition when relevant. Raw browsing notes and cheap repository facts do not belong.
+Use `Research/<topic>.md` for findings that would be expensive to recover. Record the question, conclusions, primary evidence, date or source version, uncertainty and any conditions that warrant revisiting the findings.
 
-Explanations capture durable non-obvious understanding with repository or source anchors and the condition that would invalidate it. Codebase-understanding records use the typed forms defined by their shared contract. Material intended for repository users follows the shared artifact-routing contract instead.
+## Editing prose
+
+Apply [Humanizer](../humanizer/SKILL.md) once when finalising new or substantially revised prose in `Docs/` (including decisions) and `Research/`. Limit the pass to the prose being authored. Preserve exact requirements, technical terminology, quotations, citations, links, tables, code, diagrams and metadata.
 
 ## Naming and links
 
 - Use canonical filenames exactly as shown.
 - Use kebab-case for workstreams and collection entries.
 - Keep numbered IDs for decisions and local issues; other collections use descriptive names.
-- Use relative Markdown links, not Obsidian syntax. Fenced Mermaid in codebase-understanding records is the only renderer extension and always has a textual fallback.
+- Use relative Markdown links between memory records.
