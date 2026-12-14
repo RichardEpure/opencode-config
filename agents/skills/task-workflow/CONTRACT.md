@@ -40,7 +40,7 @@ A task is fresh-session ready when a new agent can recover its complete contract
 
 Load exceptional sources linked naturally from the task. Avoid unrelated siblings and old discussion unless a contradiction requires them.
 
-Independent reviewers receive the task and parent contracts, relevant standards and decisions, exact workspace and base revision, and a fixed complete diff boundary. Supply relevant external material as stable content accessible to reviewers. Reviewers remain independent of the implementer, use inspection commands only, and do not mutate repository, tracker, or project-memory state. Require file and line evidence for actionable findings and verify the workspace diff is unchanged after review.
+Independent reviewers receive the task and parent contracts, relevant standards and decisions, exact workspace and base revision, and a fixed complete diff boundary. Supply relevant external material as stable content accessible to reviewers. Reviewers remain independent of the implementer and do not mutate repository, tracker, or project-memory state. Allow independent reproduction with isolated, non-destructive tests, probes and local UI checks under [REVIEW.md](REVIEW.md). Require file and line evidence for actionable findings and verify the workspace diff is unchanged after review.
 
 ## Independence
 
@@ -117,8 +117,10 @@ One blocker-transition operation may discover and prepare every verified provisi
 
 ## Reviews and merges
 
-Each code or repository-backed evidence task receives focused checks and review against its current base, assessing both the task contract and repository standards without letting one assessment mask the other. An external-evidence task receives verification against its declared evidence contract. A code parent receives aggregate tests and review against its issue and repository standards before destination merge: against its integration branch for integration-branch delivery or against the top branch for linear-stack delivery. An evidence-only parent and an umbrella receive aggregate evidence review and human acceptance. Human merge is the default for a published destination PR. `gh stack merge` requires explicit current merge authority even when every layer is approved.
+Each code or repository-backed evidence task receives focused checks and [independent task review](REVIEW.md#task-review) against its current base. Assess both the task contract and repository standards without letting one assessment mask the other. Resolve task-owned findings before requesting human acceptance.
 
-Parent review may fix a trivial integration-only defect through the same local-review gate or route a trivial linear-stack defect to its owning layer. Substantive or independently testable missing work becomes an approved task. Reopen the responsible task when its original criteria were not met.
+Every code parent requires [parent verification](REVIEW.md#parent-verification) of the combined outcome before destination merge. Additional code review depends on integration risk. An external-evidence task receives verification against its declared evidence contract. An evidence-only parent and an umbrella receive aggregate evidence review and human acceptance.
+
+Review findings confer no authority to change scope, reopen or create issues, commit, publish or merge. Human merge is the default for a published destination PR. `gh stack merge` requires explicit current merge authority even when every layer is approved.
 
 Project memory represents an umbrella or integration parent as active work and task changes as in-progress, merged-to-integration, or stack-reviewed progress. It describes a code parent as implemented only after reaching the destination branch, an evidence-only parent as complete only after aggregate evidence approval, and a superseded source as resolved only after every replacement issue exists and owns its complete contract.

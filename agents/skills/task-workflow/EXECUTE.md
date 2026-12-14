@@ -5,6 +5,7 @@
 Resolve the requested scope and tracker through [TRACKERS.md](TRACKERS.md), then take exactly one operation:
 
 - **List:** start from any task, parent or umbrella, including a parent awaiting decomposition. Follow ownership to the root and enumerate the full hierarchy and dependencies. Verify readiness from tracker and delivery evidence, then show the [status tree](STATUS.md) with the requested issue selected. Distinguish unblocked parents needing decomposition from available tasks. Keep the entire operation read-only, including access to coordination records, and stop after the summary.
+- **Review only:** For a named task, read the task and parent contracts, delivery topology and existing implementation or evidence. Run [task review](REVIEW.md#task-review) against the verified base, or assess external evidence against its contract. If the requested state is unavailable, report the gap. Present findings and ownership and stop without resuming implementation, changing state or asking for publication approval.
 - **Start:** require a human-selected named task, verify it is available, provisionally available, or stack-available, bootstrap and revalidate it, then record its in-progress state immediately before work begins.
 - **Resume:** require a named in-progress task, inspect its assignment, branch, workspace, any existing worktree, PR, and evidence, confirm intentional reuse with the human, and continue from the first incomplete section.
 - **Complete:** require a named task whose PR or external evidence may be complete and run [Complete or recover](#6-complete-or-recover). When the completed task is a blocker with transition-ready dependants, offer to continue through the blocker-scoped batch transition in step 5.
@@ -59,7 +60,9 @@ For a linear-stack code task, use [STACKS.md](STACKS.md) for its focused base, d
 
 If a technical blocker or access gap prevents completion, preserve the workspace and branch, offer to post a concise blocker or hand-off when useful, and leave the task in progress. Unassign only when the human returns it to the frontier. If the session is merely exhausted, preserve local state for an intentional resume.
 
-Before review, fetch the current working base without changing the task branch. For provisional work, re-fetch the blocker PR and pause if it no longer qualifies or its head changed; when its result reached integration, enter the transition below instead. Keep the task changes uncommitted in their selected workspace throughout human review. Present the focused dependent-only diff against the working base, whether that base advanced, the workspace path, verification results, review findings, and deviations. The human may edit the workspace directly or request more changes; re-read the complete diff and rerun affected verification after every change.
+Before review, fetch the current working base without changing the task branch. For provisional work, re-fetch the blocker PR and pause if it no longer qualifies or its head changed; when its result reached integration, enter the transition below instead.
+
+Run the [task review](REVIEW.md#task-review) and [correction and re-review loop](REVIEW.md#re-review) before the implementation review decision. Keep changes uncommitted in the selected workspace throughout human review. Present the focused task-only diff against the working base, whether that base advanced, the workspace path, verification results, [review outcome](REVIEW.md#human-hand-off) and deviations. After human edits or requested changes, re-read the complete diff and return through affected verification and re-review.
 
 ### Implementation review decision
 
@@ -77,6 +80,8 @@ Completion criterion: the human selected `Approve commit -> push -> PR` for the 
 ## 5. Publish or hand off
 
 For linear-stack delivery, follow [Publish the reviewed stack state](STACKS.md#5-publish-the-reviewed-stack-state) and stop at its completion criterion. The integration-base and provisional transitions below apply only to integration-branch delivery.
+
+Use [re-review](REVIEW.md#re-review) after every base reconciliation or provisional rebase below, including each dependent in a batch. Review the resulting task-only diff before including it in a publication decision. A checkpoint approval covers only the checkpoint.
 
 Immediately before ordinary or initial provisional publication, re-read the complete workspace and re-fetch the current working base. A changed local diff or commit plan invalidates approval; for initial provisional publication, a changed blocker head or blocker PR that no longer qualifies also invalidates approval. A blocker result that reached integration enters the transition below. Create the approved commit or ordered commit series using repository conventions without amending unless explicitly requested. Require each commit to match its approved purpose and content and the final committed tree to equal the exact reviewed result.
 
@@ -125,7 +130,7 @@ Exhaustively inspect every candidate PR or the local branch, approved topology, 
 - **Provisional draft whose blocker result reached integration:** keep the task transitioned provisional in-progress. A named dependent resumes its rebase-and-retarget transition in step 5; a blocker-scoped request enters the batch transition there. If the blocker issue remains open after transition, keep the dependent draft and non-mergeable until blocker completion and fresh review.
 - **Open with passing checks and no requested changes:** keep the task in progress and preserve its workspace. Check current approval and queue evidence, then report the applicable [display state](STATUS.md#approval-and-delivery) without mutation.
 - **Open with pending checks:** keep the task in progress and wait without mutation.
-- **Open but conflicted, outdated, or no longer mergeable:** preserve the published branch, inspect repository policy, and ask approval for the update method. Resolve in the existing task workspace, then return through tests, review, and explicit publication approval before changing the remote branch.
+- **Open but conflicted, outdated, or no longer mergeable:** preserve the published branch, inspect repository policy, and ask approval for the update method. Resolve in the existing task workspace, then return through tests, [re-review](REVIEW.md#re-review), and explicit publication approval before changing the remote branch.
 - **Open with failed checks or requested changes:** keep the task in progress and resume the same branch and workspace.
 - **Closed without merge:** keep or return the task to incomplete, preserve branch and workspace, and ask whether to revise, replace the PR, or abandon it. Dependants remain blocked.
 - **External non-code complete:** verify the declared evidence, obtain human acceptance, record it only where the tracker needs it, then close or resolve. Repository-backed evidence uses the merged-as-expected path.
