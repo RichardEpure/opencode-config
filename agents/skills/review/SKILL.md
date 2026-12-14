@@ -11,7 +11,7 @@ If another agent assigned you a specific role, perform only that assignment and 
 
 ## Ground rules
 
-- Review only. Preserve the checkout, index, user data and external state. Do not implement fixes, publish comments or change tracker or project-memory records. Respect stricter caller limits, including inspection-only reviews.
+- Review only. Preserve the checkout, index, user data and external state. Do not implement fixes, publish comments or modify external records. Respect stricter caller limits, including inspection-only reviews.
 - Load [Humanizer](../humanizer/SKILL.md) before writing to the user. Apply it once to each new question, progress update, report and follow-up. Keep internal hand-offs factual and compact. Never present an unverified lead as a finding.
 - Use fresh, independent subagents for the roles below. Start independent assignments in parallel. Collect their results before making decisions that depend on them. Queue more work as slots free up. A failed or truncated assignment is a coverage gap, not a clean result.
 - Use the host's general-purpose subagents (OpenCode `general`, Codex `default`) with task-specific instructions. Inherit the configured model unless the user explicitly requests another available model. Do not fork a conversation containing earlier findings into a blind review.

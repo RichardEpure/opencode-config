@@ -22,7 +22,7 @@ Use the host's read-only view or available Git objects for a remote review. Neve
 
 ## Map the behaviour
 
-1. Find the relevant issue, acceptance criteria, repository instructions, domain language, decisions, supported versions, tests and applicable project memory. Distinguish explicit requirements from inferred conventions. Check whether a change intentionally replaces an old contract.
+1. Find the relevant issue, acceptance criteria, repository instructions, domain language, decisions, supported versions, tests and any additional project context already available to the session. Distinguish explicit requirements from inferred conventions. Check whether a change intentionally replaces an old contract.
 2. Trace both directions: inputs and callers into the implementation, then outputs, side effects and failure paths into consumers. Include unchanged readers, writers, stored data, older supported clients and deployment combinations where relevant.
 3. For each material behaviour record the expected outcome and source, affected paths, plausible failure conditions and cost of failure. Mark unknowns. Prioritise irreversible effects, broad reach and hard-to-detect failures.
 
