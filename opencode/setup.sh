@@ -76,7 +76,6 @@ main() {
     rm -rf -- "$opencode_target/opencode.jsonc"
     printf 'OpenCode config is deployed from %s\n' "$root"
     printf 'If the project-memory root changed, rerun Codex setup to update its writable-root grant.\n'
-    printf 'Run opencode service restart after setup, then reopen OpenCode.\n'
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then main "$@"; fi

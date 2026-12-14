@@ -70,7 +70,6 @@ function Invoke-Setup {
     Remove-OwnedEntry (Join-Path $OpenCodeTarget 'opencode.jsonc')
     Write-Host "OpenCode config is deployed from $Root"
     Write-Host 'If the project-memory root changed, rerun Codex setup to update its writable-root grant.'
-    Write-Host 'Run opencode service restart after setup, then reopen OpenCode.'
 }
 
 if ($MyInvocation.InvocationName -ne '.') { Invoke-Setup }

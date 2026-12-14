@@ -80,7 +80,6 @@ function Invoke-Setup {
         New-ManagedLink (Join-Path $CodexTarget $asset) (Join-Path $Root "codex/$asset")
     }
     Write-Host "Codex config is deployed from $Root"
-    Write-Host 'Restart Codex to load configuration, agents, skills, and hooks.'
 }
 
 if ($MyInvocation.InvocationName -ne '.') { Invoke-Setup }

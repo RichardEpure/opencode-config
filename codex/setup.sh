@@ -68,7 +68,6 @@ main() {
         managed_link "$codex_target/$asset" "$root/codex/$asset"
     done
     printf 'Codex config is deployed from %s\n' "$root"
-    printf 'Restart Codex to load the new configuration.\n'
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then main "$@"; fi
