@@ -1,18 +1,8 @@
 # Third-party notices
 
-## Matt Pocock's skills
+## Matt Pocock's grilling skill
 
-The following skills come from [mattpocock/skills](https://github.com/mattpocock/skills):
-
-- `codebase-design`
-- `diagnosing-bugs`
-- `domain-modeling`
-- `grill-me`
-- `grill-with-docs`
-- `grilling`
-- `improve-codebase-architecture`
-- `research`
-- `setup-matt-pocock-skills`
+The `grilling` skill comes from [mattpocock/skills](https://github.com/mattpocock/skills).
 
 ```text
 MIT License
